@@ -726,6 +726,9 @@ body {
   <div style="display:flex;align-items:center;gap:12px">
     <button id="apikey-header-btn" class="header-apikey-btn" onclick="openApiKeyModal()"
       title="Claude APIキーを設定する">🔑 APIキー未設定</button>
+    <button id="google-header-btn" class="header-apikey-btn" onclick="openGoogleModal()"
+      title="Google Drive・Sheetsと連携する"
+      style="border-color:#4285F4;color:#4285F4">🔗 Google連携</button>
     <div class="step-bar" id="step-bar">
       <div class="step-item active" data-step="1">
         <div class="step-dot">1</div>基本情報
@@ -760,6 +763,11 @@ body {
     title="現在のプロジェクト全体（入力・チャット・等級・給与）をJSONでバックアップ"
     style="border-color:#4A7C59;color:#6BAF88">
     ⬇ 書き出し
+  </button>
+  <button class="project-new-btn" onclick="saveProjectToDrive()"
+    title="Google Driveにプロジェクトを保存"
+    style="border-color:#4285F4;color:#4285F4">
+    ☁ Drive保存
   </button>
   <label class="project-new-btn"
     title="バックアップファイル（.hrproject.json）を読み込んで新しいプロジェクトとして追加"
@@ -4215,6 +4223,13 @@ URLにアクセスできない場合は、URLのドメイン名や構造から�
       body: JSON.stringify({
         model: CLAUDE_MODEL,
         max_tokens: 1500,
+        tools: [
+          {
+            type: 'web_search_20250305',
+            name: 'web_search',
+            max_uses: 3,
+          }
+        ],
         messages: [{ role: 'user', content: prompt }]
       })
     });
@@ -5498,6 +5513,320 @@ function _buildSalarySheets(wb, p) {
     </div>
   </div>
 </div>
+
+<!-- ══════════════════════════════════
+     Google連携モーダル
+═══════════════════════════════════ -->
+<div id="google-modal-overlay" class="apikey-modal-overlay" onclick="if(event.target===this)closeGoogleModal()"
+  style="display:none">
+  <div class="apikey-modal" style="max-width:500px">
+    <h2>🔗 Google連携の設定</h2>
+    <p style="font-size:12px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px">
+      Google Drive（プロジェクト保存）とGoogle Sheets（評価シート・給与テーブル出力）と連携します。<br>
+      設定情報はこのブラウザにのみ保存されます。
+    </p>
+
+    <!-- ステータス -->
+    <div id="google-status-bar" style="padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;
+      background:var(--warn-bg);color:var(--warn)">
+      🔴 未連携
+    </div>
+
+    <!-- クライアントID入力 -->
+    <div style="margin-bottom:12px">
+      <label style="font-size:11px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px">
+        Google OAuthクライアントID
+      </label>
+      <input type="text" id="google-client-id-input"
+        placeholder="xxxxxx.apps.googleusercontent.com"
+        style="width:100%;font-size:12px;border:1px solid var(--border);border-radius:6px;
+          padding:8px 10px;background:var(--bg);font-family:monospace;color:var(--text-primary)">
+      <div style="font-size:10px;color:var(--text-tertiary);margin-top:4px">
+        Google Cloud Console → APIとサービス → 認証情報 → OAuthクライアントID
+      </div>
+    </div>
+
+    <!-- 保存ボタン -->
+    <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="saveGoogleClientId()">
+      クライアントIDを保存
+    </button>
+
+    <!-- Googleでログインボタン -->
+    <button id="google-login-btn" class="btn btn-secondary" style="width:100%;margin-bottom:16px;
+      border-color:#4285F4;color:#4285F4;display:flex;align-items:center;justify-content:center;gap:8px"
+      onclick="loginWithGoogle()">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Googleでログインして連携を許可
+    </button>
+
+    <!-- 連携後の機能説明 -->
+    <div style="background:var(--bg);border-radius:8px;padding:12px 14px;font-size:11px;
+      color:var(--text-secondary);line-height:1.8;margin-bottom:14px">
+      <strong style="color:var(--text-primary)">連携後に使える機能：</strong><br>
+      📁 プロジェクトを Google Drive に自動バックアップ<br>
+      📊 評価シートを Google Sheets に直接出力<br>
+      💴 給与テーブルを Google Sheets に直接出力
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeGoogleModal()">閉じる</button>
+      <button class="btn btn-secondary" style="color:var(--danger);border-color:var(--danger)"
+        onclick="disconnectGoogle()">連携を解除</button>
+    </div>
+  </div>
+</div>
+
+<script id="google-integration-script">
+/* ═══════════════════════════════════════════════════
+   Google連携（Drive / Sheets）
+═══════════════════════════════════════════════════ */
+const GOOGLE_CLIENT_ID_KEY = 'hr_google_client_id';
+const GOOGLE_TOKEN_KEY     = 'hr_google_access_token';
+const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
+
+function openGoogleModal() {
+  const overlay = document.getElementById('google-modal-overlay');
+  overlay.style.display = 'flex';
+  // 保存済みクライアントIDを反映
+  const savedId = localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || '';
+  document.getElementById('google-client-id-input').value = savedId;
+  _refreshGoogleStatus();
+}
+
+function closeGoogleModal() {
+  document.getElementById('google-modal-overlay').style.display = 'none';
+}
+
+function saveGoogleClientId() {
+  const val = document.getElementById('google-client-id-input').value.trim();
+  if (!val || !val.includes('.apps.googleusercontent.com')) {
+    showToast('クライアントIDの形式が正しくありません', 'warn');
+    return;
+  }
+  localStorage.setItem(GOOGLE_CLIENT_ID_KEY, val);
+  showToast('クライアントIDを保存しました');
+  _refreshGoogleStatus();
+}
+
+function loginWithGoogle() {
+  const clientId = localStorage.getItem(GOOGLE_CLIENT_ID_KEY);
+  if (!clientId) {
+    showToast('先にクライアントIDを保存してください', 'warn');
+    return;
+  }
+  // OAuth2 implicit flow
+  const params = new URLSearchParams({
+    client_id:     clientId,
+    redirect_uri:  window.location.origin + window.location.pathname,
+    response_type: 'token',
+    scope:         GOOGLE_SCOPE,
+    prompt:        'consent',
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
+}
+
+function disconnectGoogle() {
+  if (!confirm('Google連携を解除しますか？')) return;
+  localStorage.removeItem(GOOGLE_TOKEN_KEY);
+  _refreshGoogleStatus();
+  showToast('Google連携を解除しました');
+}
+
+function _getGoogleToken() {
+  return localStorage.getItem(GOOGLE_TOKEN_KEY) || '';
+}
+
+function _refreshGoogleStatus() {
+  const token   = _getGoogleToken();
+  const clientId = localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || '';
+  const bar     = document.getElementById('google-status-bar');
+  const loginBtn= document.getElementById('google-login-btn');
+  const headerBtn = document.getElementById('google-header-btn');
+  if (!bar) return;
+  if (token) {
+    bar.style.background = 'var(--success-bg)';
+    bar.style.color      = 'var(--success)';
+    bar.textContent      = '🟢 Google連携済み — Drive・Sheetsへの出力が有効です';
+    if (loginBtn) loginBtn.textContent = '✅ 連携済み（再認証する場合はクリック）';
+    if (headerBtn) { headerBtn.textContent = '🔗 Google連携済み'; headerBtn.style.color = 'var(--success)'; headerBtn.style.borderColor = 'var(--success)'; }
+  } else if (clientId) {
+    bar.style.background = 'var(--warn-bg)';
+    bar.style.color      = 'var(--warn)';
+    bar.textContent      = '🟡 クライアントID設定済み — 「Googleでログイン」を押して連携を完了してください';
+    if (headerBtn) { headerBtn.textContent = '🔗 Google連携'; headerBtn.style.color = '#4285F4'; headerBtn.style.borderColor = '#4285F4'; }
+  } else {
+    bar.style.background = 'var(--warn-bg)';
+    bar.style.color      = 'var(--warn)';
+    bar.textContent      = '🔴 未連携 — クライアントIDを入力してください';
+  }
+}
+
+/* OAuthリダイレクト後のトークン取得 */
+(function _handleOAuthCallback() {
+  const hash = window.location.hash;
+  if (!hash.includes('access_token')) return;
+  const params = new URLSearchParams(hash.slice(1));
+  const token  = params.get('access_token');
+  if (!token) return;
+  localStorage.setItem(GOOGLE_TOKEN_KEY, token);
+  // URLからハッシュを除去
+  history.replaceState(null, '', window.location.pathname);
+  showToast('✅ Google連携が完了しました！');
+  _refreshGoogleStatus();
+})();
+
+/* ── Google Drive：プロジェクトを保存 ── */
+async function saveProjectToDrive() {
+  const token = _getGoogleToken();
+  if (!token) { showToast('Google連携が必要です', 'warn'); openGoogleModal(); return; }
+
+  saveToStorage();
+  _saveChatHistory();
+
+  const company  = document.getElementById('company-name')?.value.trim() || 'project';
+  const safeName = company.replace(/[\\/:*?"<>|]/g, '_').slice(0, 30);
+  const datePart = new Date().toLocaleDateString('ja-JP').replace(/\//g, '-');
+  const fileName = `${safeName}_${datePart}.hrproject.json`;
+
+  // exportProject と同じペイロードを使う
+  const payload  = _buildExportPayload_forDrive();
+  const content  = JSON.stringify(payload, null, 2);
+  const blob     = new Blob([content], { type: 'application/json' });
+
+  // hr-architect フォルダを取得または作成
+  const folderId = await _getOrCreateDriveFolder(token);
+  if (!folderId) return;
+
+  // ファイルをアップロード（multipart）
+  const meta     = JSON.stringify({ name: fileName, parents: [folderId] });
+  const form     = new FormData();
+  form.append('metadata', new Blob([meta], { type: 'application/json' }));
+  form.append('file', blob);
+
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    showToast(`✅ Google Driveに保存しました：${fileName}`);
+    return data.id;
+  } else {
+    const err = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      localStorage.removeItem(GOOGLE_TOKEN_KEY);
+      showToast('Googleの認証期限が切れました。再度連携してください', 'warn');
+      openGoogleModal();
+    } else {
+      showToast('Drive保存に失敗しました：' + (err.error?.message || res.status), 'warn');
+    }
+  }
+}
+
+async function _getOrCreateDriveFolder(token) {
+  // 「HR Architect」フォルダを検索
+  const searchRes = await fetch(
+    `https://www.googleapis.com/drive/v3/files?q=name%3D'HR+Architect'+and+mimeType%3D'application%2Fvnd.google-apps.folder'+and+trashed%3Dfalse&fields=files(id,name)`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!searchRes.ok) return null;
+  const searchData = await searchRes.json();
+  if (searchData.files?.length > 0) return searchData.files[0].id;
+
+  // なければ作成
+  const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'HR Architect', mimeType: 'application/vnd.google-apps.folder' }),
+  });
+  if (!createRes.ok) return null;
+  const createData = await createRes.json();
+  return createData.id;
+}
+
+function _buildExportPayload_forDrive() {
+  const list     = getProjectList();
+  const proj     = list.find(p => p.id === currentProjectId) || {};
+  const company  = document.getElementById('company-name')?.value.trim() || proj.name || 'project';
+  return {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    exportedAtJP: new Date().toLocaleString('ja-JP'),
+    meta: { id: currentProjectId, name: proj.name || company, company, createdAt: proj.createdAt || '' },
+    projectData:   JSON.parse(localStorage.getItem(_currentKey())                               || 'null'),
+    chatHistory:   JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY())                         || '[]'),
+    type9Override: _type9OverrideIdx,
+    gradeSheet: {
+      main:       JSON.parse(localStorage.getItem(`hr_grade_sheet_${currentProjectId}`)        || 'null'),
+      specialist: JSON.parse(localStorage.getItem(`hr_grade_sheet_${currentProjectId}_specialist`) || 'null'),
+      selections: JSON.parse(localStorage.getItem(`hr_grade_selections_${currentProjectId}`)   || 'null'),
+      importData: JSON.parse(localStorage.getItem(`hr_grade_import_${currentProjectId}`)       || 'null'),
+    },
+    salaryDesign:  JSON.parse(localStorage.getItem(`hr_salary_design_${currentProjectId}`)     || 'null'),
+  };
+}
+
+/* ── Google Sheets：評価シートを出力 ── */
+async function exportEvalToSheets() {
+  const token = _getGoogleToken();
+  if (!token) { showToast('Google連携が必要です', 'warn'); openGoogleModal(); return; }
+
+  const company  = document.getElementById('company-name')?.value.trim() || 'project';
+  const safeName = company.replace(/[\\/:*?"<>|]/g, '_').slice(0, 20);
+  const datePart = new Date().toLocaleDateString('ja-JP').replace(/\//g, '-');
+  const title    = `${safeName}_評価シート_${datePart}`;
+
+  showToast('Google Sheetsを作成しています...');
+
+  // スプレッドシートを新規作成
+  const createRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ properties: { title } }),
+  });
+
+  if (!createRes.ok) {
+    if (createRes.status === 401) { localStorage.removeItem(GOOGLE_TOKEN_KEY); showToast('Googleの認証期限が切れました。再連携してください', 'warn'); openGoogleModal(); }
+    else showToast('Sheets作成に失敗しました', 'warn');
+    return;
+  }
+
+  const sheet    = await createRes.json();
+  const sheetId  = sheet.spreadsheetId;
+  const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}`;
+
+  // シートにデータを書き込む（MBOシートのヘッダー + 行動指針）
+  const payload  = buildExportPayload();
+  const goalN    = parseInt(payload.goalCount) || 5;
+  const ratingStr = payload.ratingScale === '7' ? 'SS/S/A+/A/A-/B/C' : 'SS/S/A/B/C';
+
+  const mboRows = [
+    [`目標管理（MBO）シート — ${payload.companyName}`],
+    ['氏名：', '', '等級：', '', '対象期間：', '', '所属：'],
+    ['No.', '目標（どうなったら達成か）', '手段・アクション', '達成基準SS', '達成基準S', '達成基準A', 'ウエイト(%)', '本人評価', '評価理由', '上長評価', '素点(本人)', '素点(上長)'],
+    ...Array.from({length: goalN}, (_, i) => [i+1, `目標${i+1}を記入`, 'アクションを記入', 'SS基準', 'S基準', 'A基準', '', ratingStr, '', ratingStr, '', '']),
+    ['合計', '', '', '', '', '', '', '', '', '', '', ''],
+    [],
+    ['【評語換算】', ...( payload.ratingScale === '7' ? ['SS×1.4','S×1.2','A+×1.1','A×1.0','A-×0.9','B×0.8','C×0.5'] : ['SS×1.6','S×1.2','A×1.0','B×0.5','C×0'] )],
+  ];
+
+  await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/A1:append?valueInputOption=USER_ENTERED`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ values: mboRows }),
+  });
+
+  showToast('✅ Google Sheetsに出力しました');
+  window.open(sheetUrl, '_blank');
+}
+
+/* 起動時にGoogle連携状態を反映 */
+document.addEventListener('DOMContentLoaded', () => {
+  _refreshGoogleStatus();
+});
+</script>
 
 </body>
 </html>
