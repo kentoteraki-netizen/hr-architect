@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>等級定義書 — HR Architect</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap');
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --border: #E2DED6;
+  --border-strong: #C8C3BA;
+  --text-primary: #1A1916;
+  --text-secondary: #6B6860;
+  --text-tertiary: #9C9A94;
+  --accent: #2B4C7E;
+  --accent-light: #EBF0F8;
+  --accent-mid: #5B7FBE;
+  --warn: #8B4513;
+  --warn-bg: #FDF5EE;
+  --success: #2D6A4F;
+  --success-bg: #EDF7F2;
+  --g1:#EBF0F8; --g2:#D6E3F4; --g3:#C0D3EE; --g4:#A8BFDE; --g5:#8FAEC8; --g6:#5B7FBE;
+  --g1t:#2B4C7E; --g2t:#2B4C7E; --g3t:#1a3a6e; --g4t:#1a3a6e; --g5t:#fff; --g6t:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.6}
+
+/* ── Header ── */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.header-logo{font-family:'DM Serif Display',serif;font-size:17px;color:var(--accent)}
+.header-sub{font-size:11px;color:var(--text-tertiary);margin-left:8px}
+.header-actions{display:flex;gap:8px}
+
+/* ── Mode Toggle ── */
+.mode-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 32px;display:flex;align-items:center;gap:16px}
+.mode-btn{padding:6px 18px;border-radius:20px;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:all .15s}
+.mode-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mode-desc{font-size:11px;color:var(--text-tertiary)}
+
+/* ── Layout ── */
+.main{max-width:900px;margin:0 auto;padding:32px 24px 80px}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px;margin-bottom:16px}
+.section-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+
+/* ── Cover ── */
+.cover{background:var(--accent);color:#fff;border-radius:16px;padding:40px 48px;margin-bottom:24px}
+.cover-label{font-size:11px;letter-spacing:.12em;opacity:.7;margin-bottom:8px}
+.cover-title{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:8px}
+.cover-sub{font-size:14px;opacity:.85}
+.cover-meta{display:flex;gap:32px;margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,.2)}
+.cover-meta-item{display:flex;flex-direction:column;gap:2px}
+.cover-meta-label{font-size:10px;opacity:.6;letter-spacing:.06em}
+.cover-meta-value{font-size:13px;font-weight:500}
+
+/* ── Grade Overview ── */
+.grade-row{display:flex;gap:6px;margin-bottom:20px}
+.grade-chip{flex:1;border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;border:2px solid transparent}
+.grade-chip:hover{transform:translateY(-2px)}
+.grade-chip.selected{border-color:var(--text-primary)}
+.grade-chip-num{font-size:16px;font-weight:700;margin-bottom:2px}
+.grade-chip-name{font-size:10px;line-height:1.3}
+
+/* ── Grade Detail ── */
+.grade-section{display:none}
+.grade-section.active{display:block}
+.grade-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.grade-badge{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.grade-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text-primary)}
+.grade-sub{font-size:13px;color:var(--text-secondary);margin-top:2px}
+
+/* ── Grade Definition ── */
+.def-box{background:var(--bg);border-radius:8px;padding:16px 18px;margin-bottom:16px;border-left:3px solid var(--accent)}
+.def-box-title{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;letter-spacing:.05em}
+.def-box-body{font-size:13px;color:var(--text-primary);line-height:1.8}
+
+/* ── Promotion Rules ── */
+.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.promo-card{background:var(--bg);border-radius:8px;padding:12px 14px}
+.promo-card-title{font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:6px}
+.promo-card-body{font-size:12px;color:var(--text-secondary);line-height:1.6}
+
+/* ── Competency Selection ── */
+.comp-selection-mode .comp-item{cursor:pointer}
+.comp-selection-mode .comp-item:hover{background:var(--accent-light)}
+.comp-cat-header{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--border)}
+.comp-cat-header:first-of-type{border-top:none;margin-top:0}
+.comp-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:6px;transition:background .1s;margin-bottom:2px}
+.comp-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;cursor:pointer;transition:all .15s}
+.comp-check.checked{background:var(--accent);border-color:var(--accent)}
+.comp-check-mark{width:10px;height:10px;display:none}
+.comp-check.checked .comp-check-mark{display:block;color:#fff}
+.comp-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.comp-cat-tag{font-size:10px;padding:1px 6px;border-radius:20px;background:var(--bg);border:1px solid var(--border);color:var(--text-tertiary);margin-left:4px}
+.comp-note{font-size:11px;color:var(--text-tertiary);margin-top:2px;line-height:1.4}
+.comp-actions-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.comp-count-badge{font-size:12px;color:var(--accent);font-weight:500}
+.comp-quick-btns{display:flex;gap:6px}
+.comp-quick-btn{font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;color:var(--text-secondary);font-family:'Noto Sans JP',sans-serif}
+.comp-quick-btn:hover{background:var(--bg)}
+
+/* ── OK Actions ── */
+.ok-actions{list-style:none;margin-top:6px}
+.ok-actions li{font-size:12px;color:var(--text-secondary);padding:3px 0;padding-left:14px;position:relative;line-height:1.5}
+.ok-actions li::before{content:'□';position:absolute;left:0;color:var(--text-tertiary)}
+
+/* ── View Mode ── */
+.view-comp-section{margin-bottom:16px}
+.view-comp-item{display:flex;gap:12px;padding:10px 12px;background:var(--bg);border-radius:8px;margin-bottom:6px}
+.view-comp-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.view-comp-body{flex:1}
+.view-comp-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:4px}
+.view-comp-def{font-size:12px;color:var(--text-secondary);margin-bottom:6px;line-height:1.5}
+
+/* ── Buttons ── */
+.btn{padding:10px 24px;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#233E6A}
+.btn-secondary{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg)}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:6px}
+
+/* ── Print ── */
+@media print{
+  .header,.mode-bar,.no-print{display:none!important}
+  .main{max-width:100%;padding:20px}
+  .grade-section{display:block!important}
+  .grade-section + .grade-section{page-break-before:always}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a href="index.html" title="ポータルに戻る" class="no-print"
+       style="font-size:11px;color:var(--text-tertiary);text-decoration:none;padding:4px 8px;border-radius:5px;border:1px solid var(--border);transition:all .12s"
+       onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">← ポータル</a>
+    <div style="display:flex;align-items:baseline;gap:4px">
+      <span class="header-logo">HR Architect</span>
+      <span class="header-sub">等級定義書</span>
+    </div>
+    <div id="header-company-badge" style="display:none;align-items:center;gap:6px">
+      <span style="color:var(--border-strong);font-size:12px">|</span>
+      <span id="header-company-name" style="font-size:12px;font-weight:500;color:var(--accent);background:var(--accent-light);padding:3px 10px;border-radius:20px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    </div>
+  </div>
+  <div class="header-actions no-print">
+    <button class="btn btn-secondary btn-sm" onclick="window.print()">印刷 / PDF出力</button>
+    <button class="btn btn-primary btn-sm" onclick="copyConfig()">選定内容をコピー</button>
+  </div>
+</div>
+
+<div class="mode-bar no-print">
+  <button class="mode-btn active" id="mode-edit-btn" onclick="setMode('edit')">コンピテンシー選定モード</button>
+  <button class="mode-btn" id="mode-view-btn" onclick="setMode('view')">完成プレビューモード</button>
+  <span class="mode-desc">選定モードで各等級のコンピテンシーを選び、プレビューで完成形を確認できます</span>
+</div>
+
+<div class="main">
+
+<!-- 表紙 -->
+<div class="cover" id="cover-section">
+  <div class="cover-label">HR ARCHITECT — GRADE DEFINITION DOCUMENT</div>
+  <div class="cover-title" id="cover-company">等級定義書</div>
+  <div class="cover-sub" id="cover-system">人事等級制度 — 等級別能力・行動要件定義書</div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">等級軸</span>
+      <span class="cover-meta-value" id="meta-axis">職能資格制度</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">等級数</span>
+      <span class="cover-meta-value" id="meta-grades">6段階</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">評価手法</span>
+      <span class="cover-meta-value" id="meta-eval">コンピテンシー × MBO</span>
+    </div>
+    <div class="cover-meta-item">
+      <span class="cover-meta-label">作成日</span>
+      <span class="cover-meta-value" id="meta-date"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 等級選択 -->
+<div class="section no-print">
+  <div class="section-title">等級を選択して編集</div>
+  <div class="grade-row" id="grade-chips"></div>
+</div>
+
+<!-- 等級詳細（G1〜G6） -->
+<div id="grade-sections"></div>
+
+</div><!-- /main -->
+
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   45コンピテンシー定義（書籍ベース）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const COMPS = [
+  {id:1,cat:'リーダーシップ',name:'理念浸透',def:'会社の理念に共感し、理念に則った言動をとる。周囲に理念行動を促す。',ok:['働く目的が理念の実現である','会社の理念や行動指針を自分の言葉で語っている','周囲に理念の実現を情熱的に働きかけている'],gradeMin:1,gradeMax:6},
+  {id:2,cat:'リーダーシップ',name:'ビジョン策定',def:'中長期的な視野をもち、多角的な視点を用いて、数年後のビジョンを明確に示す。',ok:['経済動向・景気・マーケットの状況を広く把握し将来を展望している','数年後の会社や部門のあるべき姿を明確にして示している','多角的な視点をもっており、ビジョンづくりに反映されている'],gradeMin:5,gradeMax:6},
+  {id:3,cat:'リーダーシップ',name:'戦略策定',def:'ビジョンに向かう戦略を策定し、組織メンバーに方針を示す。戦略を具体化し実行の責任を負う。',ok:['ビジョンに向かう3年程度の戦略を策定し示している','戦略策定フレームを用いるなど視野に抜け漏れがない','あらゆる可能性を考慮した上で、捨てるものを明らかにし責任を取る覚悟を示している'],gradeMin:5,gradeMax:6},
+  {id:4,cat:'リーダーシップ',name:'信念',def:'自分が信じる確固たる意志をもち、反対や批判があっても前進する。成功に向けて情熱的に周囲に働きかける。',ok:['自分の考えを貫く。強い確信をもち、安易に妥協しない','知見や経験に裏打ちされた確固たる自分の考えを示す','自身の考えを熱く周囲に語り、巻き込んでいく。人望がある'],gradeMin:4,gradeMax:6},
+  {id:5,cat:'リーダーシップ',name:'変革力',def:'これまでの慣習・前例にとらわれない新たな取り組みを行なう。現状への危機意識をもち、常に新しいことを試行し実績につなげる。',ok:['伝統や慣習にしばられない発想をし、変革を実行している','過去を否定する勇気を示し、やめるべきことはやめる','試行錯誤し、活路を見出すまであきらめず、変革を成し遂げる'],gradeMin:3,gradeMax:5},
+  {id:6,cat:'創造性',name:'創造的能力',def:'常に新しいこと、アイデアを発想し提案する。組織にとって価値あるものを生み出そうとする。',ok:['直感や感覚が鋭く、これまでにない発想を生み出す','既成概念にとらわれず、新たな提案を多く行なう','1つの事象からアイデアを広げたり、複数の事柄を結びつけて新たな価値を生もうとしている'],gradeMin:2,gradeMax:4},
+  {id:7,cat:'創造性',name:'好奇心',def:'何にでも興味があり、新しい考えや取り組みを試みる。変化を前向きにとらえ実行する。',ok:['何にでも興味があり、新しい取り組みを試みている','新しい考えをポジティブにとらえ、積極的に行動している','変化を前向きにとらえ、挑戦を楽しんでいる'],gradeMin:1,gradeMax:3},
+  {id:8,cat:'タスクマネジメント',name:'目標設定',def:'業績を向上させるために、高い目標を設定し、その達成に向けて組織・メンバーを動かす。成基準を明確にし、組織目標にブレイクダウンする。',ok:['業績向上に向けて、高い目標を設定し挑戦している','目標達成に向けてチームを動かしている','組織目標・個人目標がブレイクダウンされ明確になっている'],gradeMin:4,gradeMax:6},
+  {id:9,cat:'タスクマネジメント',name:'計画立案',def:'無理なく目標達成することができる、考え抜かれた現実的な計画を立案する。計画にはリスクが想定されており、リスク発生時の別プランも用意されている。',ok:['目標達成のための計画が立案され、チーム内で共有されている','計画には5W2Hの視点が盛り込まれ明確になっている','目標達成を阻害するリスクが想定されており、別計画がある'],gradeMin:3,gradeMax:6},
+  {id:10,cat:'タスクマネジメント',name:'進捗管理',def:'組織やプロジェクトの目標達成に向け、計画の進捗管理を行なう。進捗に問題があるときは計画修正を行ない達成に向けて管理する。',ok:['計画のマイルストーンごとに計画と現実の乖離を把握している','目標達成のために、必要であれば計画を修正している','定期的にチェックする体制を取り、納期に余裕がある'],gradeMin:3,gradeMax:5},
+  {id:11,cat:'タスクマネジメント',name:'目標達成',def:'組織やプロジェクトの目標を達成する。達成にこだわり、あきらめず最後まで可能性を追求し可能な手段を尽くす。',ok:['目標達成にこだわり、あきらめない','仕事・計画を着実に完了させる。納期を守る','目標を達成するためにあらゆる可能性を探る'],gradeMin:1,gradeMax:3},
+  {id:12,cat:'タスクマネジメント',name:'計数管理',def:'計数に明るい。組織のPL（プロフィット&ロス）を把握して、適宜売上を伸ばし経費を抑える施策を行なう。',ok:['組織の予算を策定し、売上・経費の実績を管理する','売上を伸ばし、経費を下げる施策を常に実行している','PL・BS・CF（キャッシュフロー）などの計数知識がある'],gradeMin:4,gradeMax:6},
+  {id:13,cat:'タスクマネジメント',name:'改善',def:'より無駄を省き、仕事の効率を高めるための施策を実行する。現状をよりよくする提案を常に行ない実行する。',ok:['常に改善を試み、実行している','よりよい方法はないか、常に考え提案している','整理整頓ができており、ムダを減らしている'],gradeMin:2,gradeMax:4},
+  {id:14,cat:'ヒューマンマネジメント',name:'組織運営',def:'さまざまな組織階層や職種についての知見をもち、すべての人材について尊重し目配りし、成果を最大化する組織運営を行なう。',ok:['異なるキャリアのメンバーに、共通の目標をもたせている','組織内で起こる様々な問題に対して適切に対応する','限られた部署や職種にかたよらず、全体的視点から組織を運営する'],gradeMin:5,gradeMax:6},
+  {id:15,cat:'ヒューマンマネジメント',name:'人材発掘・活用',def:'社内の優れた人材を見いだし引き上げる。また社外の優秀な人材を引き張る。組織全体の人材育成を働きかけ将来性のある人材を育てる仕組みを構築する。',ok:['多くの人材の中から、優れた人材を見つけ出し機会を与える','社外の有力な人材を見つけ、口説き、惹きつけ入社させる','人が育ち活性化する仕組みをつくっており、人材が育っている'],gradeMin:5,gradeMax:6},
+  {id:16,cat:'ヒューマンマネジメント',name:'業務委任',def:'メンバーに仕事を任せ成長の機会を与える。業務を委任するメンバーと判断基準をあわせ、責任は引き受けながら権限を委譲し自身はより重要な職務に時間を割く。',ok:['自分の仕事を部下に任せ、より重要な仕事のための時間を確保する','仕事を任せることにより、メンバーの能力開発機会を多くつくる','後継者・代理の育成計画ができている'],gradeMin:4,gradeMax:6},
+  {id:17,cat:'ヒューマンマネジメント',name:'人材育成',def:'メンバーのそれぞれの能力向上を行なう。個別の目標・課題設定をうながし、評価し、よい点・改善点のフィードバックを適切に行ない、気づきを与え成長させる。',ok:['メンバーのキャリアビジョン・ライフビジョンを把握している','評価を適切に行ない、それぞれの課題を明確にしている','メンバーの能力開発計画をともにつくり、成長を支援している'],gradeMin:3,gradeMax:5},
+  {id:18,cat:'ヒューマンマネジメント',name:'動機づけ',def:'チームの目標達成のために、周囲に積極的に働きかけ仕事の目的や意味を伝え理解させ、熱意をもって動機づけする。チームの活性化を促進する。',ok:['周囲に積極的な働きかけを行ない、仕事の目的・意味を伝えている','メンバーを励ましチームのエネルギーを高める動きをしている','やる気が落ちているメンバーを適切にフォローする'],gradeMin:3,gradeMax:4},
+  {id:19,cat:'意思決定プロセス',name:'決断力',def:'タイミングよく、必要な決断を下し、メンバーに明確に指示をする。ほかの選択肢を捨てることをいとわず、自らの決断に責任を取る覚悟ができている。',ok:['材料が揃わなくても、適切なタイミングで決断し、明確な指示をしている','リスクを想定し、責任を負う覚悟をもって決断している','決断のための選択肢を検証し、根拠ある決断をしている'],gradeMin:4,gradeMax:6},
+  {id:20,cat:'意思決定プロセス',name:'解決案の提示',def:'適切な状況判断を行ない、解決のための複数の選択肢を案出する。それぞれの選択肢のメリット・デメリットを整理し、合理的な決断をうながす。',ok:['複数の解決案を出し、それぞれのメリット・デメリットと予想される結果を示している','選択肢の中で最善の選択を提言し、支持される','合理性と論理に基づいた選択肢を案出している'],gradeMin:3,gradeMax:5},
+  {id:21,cat:'意思決定プロセス',name:'問題分析',def:'問題を客観的・構造的かつ網羅的にとらえる。必要に応じて適切な分析ツールを用いながら、問題の本質を見抜く。',ok:['大切な情報と、不要な情報を区別している','ロジカルシンキング・フレームを使い、分析している','根拠のある分析を行なっており、信頼されている'],gradeMin:3,gradeMax:4},
+  {id:22,cat:'意思決定プロセス',name:'情報収集',def:'必要な情報を多方面から入手する。いろいろな人の意見を聞き、多くの情報ソースから情報を集め、客観的に事実をとらえる。',ok:['多面的に情報を収集している','必要な情報を必要な人や機関から適切に得ている','情報の正確さを検証している'],gradeMin:2,gradeMax:3},
+  {id:23,cat:'コミュニケーション',name:'状況把握・自己客観視',def:'自身と周囲の人々や物事との関係性およびその環境を的確に理解し、適切な言動をとる。自身を客観的に振り返り常に自らをよりよくしようとする。',ok:['自分自身を客観的にとらえている。つど振り返り反省している','場の雰囲気を察し、適切な言動を取っている','場の雰囲気をよくする。浮かない、沈まない'],gradeMin:2,gradeMax:3},
+  {id:24,cat:'コミュニケーション',name:'共感力',def:'他者の気持ちを気にかけている。相談をもちかけられたら親身に乗り、相手の気持ちに共感を示す。違う立場や意見をもつ人を受容する。',ok:['相手の気持ちを常に慮っている','相手が気にかけてもらえていると実感している','多くの人から相談がもち込まれている'],gradeMin:1,gradeMax:2},
+  {id:25,cat:'コミュニケーション',name:'チームワーク',def:'チームメンバーと協調し、他者に積極的・献身的に協力する。チームの方針に沿った行動を行ない、また自分が得た情報を適切にチームと共有する。',ok:['周囲に積極的に協力している','困っている人を助ける。献身的に動いている','人の意見を受け入れ協調し、自分が得た情報を適宜伝える'],gradeMin:1,gradeMax:2},
+  {id:26,cat:'コミュニケーション',name:'異文化コミュニケーション',def:'文化や価値観の違う人とコミュニケーションし、理解し共感する。また自身の価値観や文化について伝え、理解を得る。',ok:['文化・価値観・言語の違う人たちとうまく対話する','他の価値観をもつ人々を理解し、こちらも理解させる','その考え方に同意できなくても、違いを認め受け入れている'],gradeMin:3,gradeMax:4},
+  {id:27,cat:'コミュニケーション',name:'傾聴力',def:'相手が「わかってくれた」と思うまで相手の話をよく聞き、理解する。相手に理解していることを示し、信頼を得る。',ok:['相手の話を最後まで聞き、理解を示している','相手が「わかってもらえている」と感じている','傾聴のスキルを駆使し、相手からすべてを吐き出させている'],gradeMin:3,gradeMax:4},
+  {id:28,cat:'コミュニケーション',name:'説得力',def:'傾聴と発信により、相手からの信頼を得て、その考えや行動を自分が意図した方向へ変える。交渉がうまく、双方のWin-Winを示し合意形成する。',ok:['双方のWin-Winを示し、合意形成している','相手の不安を払拭し、説得している','適切にクロージングをかけ、結論を得ている'],gradeMin:4,gradeMax:6},
+  {id:29,cat:'コミュニケーション',name:'プレゼンテーション',def:'わかりやすく、はっきりと、要点を効果的に伝える。相手の人数にかかわらず、プレゼンテーションツールや技法を用いて、聞き手の理解と共感を得ながら伝えるべきことをすべて伝える。',ok:['相手が少数でも多数でも、伝えるべきことを的確に伝えている','プレゼンテーションツール、スキルを適切に使い、賛同を得る','聞き手の様子を見て伝え方を変え、相手が最後まで聞いてくれている'],gradeMin:3,gradeMax:4},
+  {id:30,cat:'コミュニケーション',name:'企画提案力',def:'企画をわかりやすく提案する。相手にわかりやすい企画資料にまとめる。プレゼンソフトや表計算ソフトにより図解表現、わかりやすいグラフなどを織り込んだ企画書・提案書を作成し説明する。',ok:['企画・提案を多く、効果的に行なっている','図解化された理解しやすい提案書・企画書をつくっている','対案を含め、よく検討された企画をまとめて提案している'],gradeMin:2,gradeMax:3},
+  {id:31,cat:'コミュニケーション',name:'伝達力',def:'自分が伝えたいことを、要点をまとめて、わかりやすく伝える。口頭でも文書でも、しっかりと簡潔に伝え、相手を混乱させない。報連相（報告・連絡・相談）を適切に行なうことができる。',ok:['わかりやすく明快に話している','短い文章で的確に伝えている','報連相を的確に行なっている'],gradeMin:1,gradeMax:2},
+  {id:32,cat:'コミュニケーション',name:'人的ネットワーキング',def:'社内外の人的ネットワークを構築し活用する。企画を通すために根回しし、理解を得て実現への組織合意を形成する。多面的な分野の人材とのネットワークをもち協力・協業し、新しいビジネスの可能性を高める。',ok:['社内・顧客企業のキーマンを把握し、影響力をもっている','根回しがうまく、協力を得て案件を通す','社外に人脈があり、人と人をつなげ、新たな可能性を生んでいる'],gradeMin:4,gradeMax:6},
+  {id:33,cat:'価値創出への志向性',name:'クオリティ',def:'仕事の品質にこだわり、チェックを怠らない。品質向上を常に意識し、ミスが起こらない仕組みをつくる。',ok:['間違いやミスがないか、常にチェックしている','品質を向上させ、ミスや事故が起こらない仕組みをつくる','品質にこだわり、トラブルに対してすばやく厳粛に対応する'],gradeMin:2,gradeMax:4},
+  {id:34,cat:'価値創出への志向性',name:'カスタマー',def:'顧客のニーズを理解し、常に顧客満足を得られるものを提供しようとする。フォローを適切に行ない、満足度を向上させる。',ok:['顧客が誰か認識しておりそのニーズを把握している','顧客の期待以上のものを提供している','顧客に対し迅速に効果的なサービス・商品を提供している'],gradeMin:2,gradeMax:3},
+  {id:35,cat:'価値創出への志向性',name:'プロフィット',def:'利益向上に向けた思考と行動をとる。「儲け」に対して常に貪欲に考え取り組む。',ok:['儲かっているか、常に意識している','よりよい利益を追求している','競合と比較しながら、利益の向上を図っている'],gradeMin:3,gradeMax:5},
+  {id:36,cat:'価値創出への志向性',name:'スペシャリスト',def:'業務においてその道の専門家として高い知識とスキルをもち、それを仕事において発揮し周囲に伝える。',ok:['特定分野において高い専門性をもっている','専門知識を活かし、周囲に貢献している','最新の専門情報をキャッチアップしている'],gradeMin:3,gradeMax:5},
+  {id:37,cat:'ビジネスの基本',name:'人間力・誠実さ',def:'自らに厳しく、誠実に行動する。約束を守り、信頼される人間であろうとする。',ok:['自分に厳しく、誠実に行動している','約束を必ず守る。信頼されている','嘘をつかない。正直に話す'],gradeMin:1,gradeMax:6},
+  {id:38,cat:'ビジネスの基本',name:'ビジネス知識',def:'社会人として必要なビジネスの基本知識を有し、それを実務に活かす。',ok:['ビジネスの基本知識を有し実務に活かしている','社会の動向をキャッチアップしている','業界知識を有し、活用している'],gradeMin:2,gradeMax:5},
+  {id:39,cat:'ビジネスの基本',name:'ITリテラシー',def:'ITツールを適切に活用し、業務効率を高める。デジタル化の波に乗り遅れない。',ok:['必要なITツールを適切に使いこなしている','新しいITツールに積極的に取り組んでいる','IT活用により業務効率を高めている'],gradeMin:2,gradeMax:4},
+  {id:40,cat:'ビジネスの基本',name:'語学力',def:'業務に必要な語学力を有し、外国語でコミュニケーションができる。',ok:['業務で必要な語学力を有している','外国語での会議・交渉ができる','語学力向上に継続的に取り組んでいる'],gradeMin:2,gradeMax:5},
+  {id:41,cat:'ビジネスの基本',name:'ルール遵守',def:'ルール・約束・期限を守る。決まりごとを認識し、決められたことを着実に行ない、他者にもそれを求める。引き受けた仕事は最後までやり抜く。',ok:['約束・期限を守る。信頼されている','ルール・規律を守る。不正をしない、させない','時間に厳しい。遅刻は決してしない'],gradeMin:1,gradeMax:2},
+  {id:42,cat:'ビジネスの基本',name:'マナー意識',def:'清潔な身だしなみ、安心感を与える立ち居振る舞い、きちんとした言葉遣いなど、初対面の相手にも好感を得られるマナーを身につけている。',ok:['社会人としてのマナーを身につけ、実践している','初対面の相手にもよい印象を与える。礼儀正しい','清潔感があり、明るく安心感を与える。好かれる'],gradeMin:1,gradeMax:1},
+  {id:43,cat:'エネルギー',name:'ストレスコントロール',def:'緊張の強い場面でもパニックにならず、冷静に対処する。プレッシャーの下で実績を出す。他者の批判を受容し、反発せず、適切に対応する。',ok:['プレッシャーに強く、批判やクレームにも常に冷静に対処する','パニックにならない。落ち着いた印象を与えている','ストレスがあっても生産性が落ちない'],gradeMin:3,gradeMax:6},
+  {id:44,cat:'エネルギー',name:'継続力',def:'困難があったときでも、負けずに仕事に取り組み続ける。単調なことでもコツコツと努力を継続する。',ok:['やると決めたことはあきらめずに取り組み続ける','単調なことでもコツコツと続ける','一度手掛けたことは最後までキッチリやり遂げる'],gradeMin:1,gradeMax:2},
+  {id:45,cat:'エネルギー',name:'グローバルリテラシー',def:'グローバルなビジネス環境を理解し、多様な文化・価値観を尊重しながら業務を遂行する。',ok:['グローバルなビジネス慣習を理解している','多様な文化・価値観を尊重した行動をとっている','国際的な視野で物事を考えることができる'],gradeMin:3,gradeMax:5},
+];
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   等級定義データ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   等級データ（書籍モデルに基づく）
+
+   設計思想：
+   ・等級 = 人事的な格付け（投資価値・基本給の根拠）
+   ・職位 = 組織的な格付け（責任・権限・任命で決まる）
+   ・両者は独立して運用する（書籍の結論）
+   ・昇格・降格基準は総合評価と連動して別途定める
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const GRADES = [
+  {
+    id:1, code:'G1', name:'育成段階', abbr:'育成',
+    color:'#EBF0F8', textColor:'#2B4C7E',
+    concept:'基礎力取得（育成期間）',
+    conceptDesc:'エネルギーを持って素直にひたむきに取り組む',
+    def:'社会人・業務の基礎を習得する期間。上司・先輩の指導のもと、ルール・マナー・報連相など仕事の基本を身につけ、担当業務を着実に遂行することが求められる段階。自ら学ぶ姿勢と素直さが最も重要な要件。',
+    mission:'担当業務を指示に従い期限内に完了させ、社会人としての基礎を確立する',
+    scope:'定型業務の実行（都度確認・承認が前提）',
+    gradeNote:'この等級が示すもの：その人の現在の投資価値・成長段階。基本給の根拠となる。',
+    positionNote:'職位との関係：原則として職位は付与されない段階。ただし組織の必要に応じ、例外的に職位が付与されることもある（その場合も等級は変わらない）。',
+    recommended:[37,41,42,44,25,24,31,11,7],
+  },
+  {
+    id:2, code:'G2', name:'一人前', abbr:'一人前',
+    color:'#D6E3F4', textColor:'#2B4C7E',
+    concept:'自己完遂',
+    conceptDesc:'任された仕事を確実にやりぬく',
+    def:'担当業務を自律的にこなせる段階。上司の細かい指示がなくても自分で判断・行動し、担当領域の業務を主体的に推進できる。後輩・新入社員のサポートも期待される。個人として成果を出せる「一人前の社員」。',
+    mission:'担当業務を自律的に遂行し、個人として期待される成果を確実に出す',
+    scope:'担当業務の自律的な実行・判断（一定範囲内）。後輩へのサポート',
+    gradeNote:'この等級が示すもの：自己完遂できる投資価値。個人で成果を出せる段階の基本給レンジ。',
+    positionNote:'職位との関係：原則として職位は付与されないが、組織の状況・本人の能力によっては課長等の職位が付与される場合もある（抜擢）。その場合も等級はG2のまま維持される。',
+    recommended:[37,38,39,25,23,30,6,13,33,34,22,11],
+  },
+  {
+    id:3, code:'G3', name:'チーフ', abbr:'チーフ',
+    color:'#C0D3EE', textColor:'#1a3a6e',
+    concept:'成果マネジメント',
+    conceptDesc:'周囲を巻き込みチームの成果を出す',
+    def:'自分の業務を遂行しながら、周囲を巻き込んでチーム・プロジェクト単位の成果を創出できる段階。課題を発見・分析し改善提案ができる。メンバーを動機づけし、チームのエネルギーを高める役割を担う。',
+    mission:'個人の成果に加え、チーム・プロジェクト全体の成果に責任を持ち推進する',
+    scope:'担当チーム・プロジェクトの推進・進捗管理。課題発見と改善提案。メンバーの動機づけ',
+    gradeNote:'この等級が示すもの：チームの成果に影響を与えられる投資価値。成果マネジメント段階の基本給レンジ。',
+    positionNote:'職位との関係：課長・主任等の職位が付与されることが多いが、等級と職位は別物。G3でも部長職位が付与されることがあり（抜擢）、その場合も等級はG3のまま。職位が解任されても等級には影響しない。',
+    recommended:[37,5,6,9,10,18,17,20,21,26,27,29,33,35,36,43],
+  },
+  {
+    id:4, code:'G4', name:'マネージャー', abbr:'マネージャー',
+    color:'#A8BFDE', textColor:'#1a3a6e',
+    concept:'組織マネジメント',
+    conceptDesc:'組織を率い、組織の成果を出す',
+    def:'組織（部署・チーム群）を率いて成果を出す段階。目標設定から計画・推進・評価・人材育成まで一連のマネジメントサイクルを自律的に回す。業務委任を通じてメンバーの成長を促し、組織としての総合力を高める責任を持つ。',
+    mission:'担当組織の目標達成と人材育成に責任を持ち、組織の成果を最大化する',
+    scope:'組織の目標設定・計画・推進・評価・人材育成・予算管理',
+    gradeNote:'この等級が示すもの：組織の成果に責任を持てる投資価値。組織マネジメント段階の基本給レンジ。',
+    positionNote:'職位との関係：部長・課長等の職位が付与されることが多い。ただし等級と職位は独立して運用される。G4でも課長・部長どちらの職位も付与され得る。職位が変わっても等級（基本給）は影響を受けない。職位手当のみが変動する。',
+    recommended:[37,4,8,9,12,16,17,19,20,28,32,35,36,43],
+  },
+  {
+    id:5, code:'G5', name:'上級マネージャー', abbr:'上級MGR',
+    color:'#8FAEC8', textColor:'#fff',
+    concept:'組織マネジメント（上位）',
+    conceptDesc:'複数組織を束ね、部門全体の成果に責任を持つ',
+    def:'複数の組織・部門をまたいで業績責任を担う上位の管理職段階。中長期の戦略を策定し、組織全体を方向づける。優秀な人材の発掘・育成・活用を通じて組織の競争力を継続的に高める。会社全体の経営に一定の影響力を持つ段階。',
+    mission:'担当部門・領域の戦略策定と業績責任。人材の発掘・育成を通じた組織力の最大化',
+    scope:'複数組織の方針策定・運営・業績管理・重要な意思決定・人材発掘育成',
+    gradeNote:'この等級が示すもの：部門・領域全体に影響を与えられる投資価値。上位マネジメント段階の基本給レンジ。',
+    positionNote:'職位との関係：本部長・部長等の上位職位が付与されることが多い。ただし等級と職位は独立。職位が変わっても等級は変わらない。等級が示す基本給レンジと、職位手当は別々に管理される。',
+    recommended:[37,2,3,4,14,15,16,19,28,32,35,43],
+  },
+  {
+    id:6, code:'G6', name:'経営・役員', abbr:'経営',
+    color:'#5B7FBE', textColor:'#fff',
+    concept:'会社マネジメント',
+    conceptDesc:'会社の方向性を作り、方針を伝え、業績に責任をもつ',
+    def:'会社全体の方向性を定め、経営責任を担う最上位段階。ビジョン・戦略を策定し組織全体を導く。社会への価値提供と会社の持続的成長に対して最終的な責任を持つ。',
+    mission:'会社全体の方向性・戦略・業績に対して最終的な責任を持ち、組織を経営する',
+    scope:'会社全体の経営判断・方針決定・組織設計・経営資源の配分',
+    gradeNote:'この等級が示すもの：会社全体に影響を与えられる最高水準の投資価値。経営層の基本給レンジ。',
+    positionNote:'職位との関係：取締役・執行役員等の職位が付与される。ただし等級（人事的格付け）と役員等の法的地位は別物として整理する。',
+    recommended:[37,1,2,3,4,14,15,16,19,28,32,35,43],
+  },
+];
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   専門職コース等級定義（G3〜G6のみ）
+   G1・G2は管理職コースと共通
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const GRADES_SPECIALIST = [
+  {
+    id:3, code:'G3', name:'シニアスペシャリスト', abbr:'シニアSP',
+    color:'#C0D3EE', textColor:'#1a3a6e',
+    concept:'専門性の確立',
+    conceptDesc:'特定領域で高い専門性を発揮し、頼られる存在になる',
+    def:'自己の専門領域において確固たる実力を持ち、その知識・技術を業務で継続的に発揮できる段階。専門分野のアップデートを自律的に行ない、社内外で専門家として認められる。後輩への技術的な指導・知識移転も期待される。',
+    mission:'専門領域における高い実力を発揮し、業務の品質向上と後輩への知識移転に貢献する',
+    scope:'専門領域の業務遂行・品質管理・後輩指導・社内外の専門的知見の発信',
+    gradeNote:'この等級が示すもの：特定領域のスペシャリストとしての投資価値。専門性で組織に貢献できる段階。',
+    positionNote:'職位との関係：職位は付与されないことが多いが、テクニカルリードなどの役割名が付与されることがある。管理職コースへの転換も可能。',
+    recommended:[36,33,13,21,22,6,39,38,7,37,44,25],
+  },
+  {
+    id:4, code:'G4', name:'リードスペシャリスト', abbr:'リードSP',
+    color:'#A8BFDE', textColor:'#1a3a6e',
+    concept:'専門性によるチームへの貢献',
+    conceptDesc:'専門家として組織の方向性に影響を与える',
+    def:'専門分野のエキスパートとして、プロジェクトや組織の技術的な意思決定に参画する。後輩の育成・指導を通じて組織の専門性水準を引き上げる。社内における当該分野の第一人者として認識され、社外でも一定の知名度を持つ段階。',
+    mission:'専門性を活かして組織の技術力・品質水準を高め、社内外でのプレゼンスを確立する',
+    scope:'技術的意思決定への参画・後輩育成・社外への知見発信・新技術の評価と導入提案',
+    gradeNote:'この等級が示すもの：組織の技術的な判断に影響を与えられる投資価値。専門職のマネージャー相当の格付け。',
+    positionNote:'職位との関係：テクニカルリード・プリンシパルエンジニア等の役割が付与されることが多い。必要に応じて管理職コースに転換も可能。',
+    recommended:[36,2,3,21,20,17,13,33,22,28,29,38,39,37,43],
+  },
+  {
+    id:5, code:'G5', name:'エキスパート', abbr:'エキスパート',
+    color:'#8FAEC8', textColor:'#fff',
+    concept:'業界水準での専門性',
+    conceptDesc:'社外においても認められる希少な専門性を持つ',
+    def:'業界全体においても高く評価される希少な専門性を持つ段階。社外の専門家コミュニティでのプレゼンスがあり、社内の重要な技術的課題に対してリーダーシップを取る。組織の技術戦略策定に影響を与え、採用・組織設計にも貢献する。',
+    mission:'業界水準で認められる専門性で組織の競争力を高め、技術戦略の策定に貢献する',
+    scope:'技術戦略の策定・重要プロジェクトのリード・社外コミュニティへの貢献・採用支援',
+    gradeNote:'この等級が示すもの：業界レベルの希少な専門性の投資価値。上位マネージャー相当の格付け。',
+    positionNote:'職位との関係：プリンシパル・スタッフエンジニア等の上位役割が付与される。組織規模によっては経営会議への参画もある。',
+    recommended:[36,2,3,4,19,20,32,29,28,38,39,35,37,43],
+  },
+  {
+    id:6, code:'G6', name:'フェロー・チーフエキスパート', abbr:'フェロー',
+    color:'#5B7FBE', textColor:'#fff',
+    concept:'組織の知的資産',
+    conceptDesc:'会社の専門的な方向性を定める最高の専門家',
+    def:'組織の知的競争力の源泉として機能する最高レベルの専門家。その専門性は国内外で広く認められており、会社のブランド・採用・事業戦略に直接貢献する。後継専門家の育成を通じて組織の専門性を次世代に継承する責任を持つ。',
+    mission:'最高レベルの専門性で会社の競争力の根幹を支え、次世代専門家の育成と組織の知的資産の蓄積に責任を持つ',
+    scope:'最高難度の技術課題の解決・事業戦略への技術的助言・社外ネットワークの活用・次世代育成',
+    gradeNote:'この等級が示すもの：会社の知的競争力に直結する最高水準の専門性の投資価値。経営層相当の格付け。',
+    positionNote:'職位との関係：フェロー・チーフサイエンティスト等の特別称号が付与されることが多い。経営会議・技術委員会等への参画が想定される。',
+    recommended:[36,2,3,4,17,32,29,28,38,39,35,1,37,43],
+  },
+];
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   複線型モード管理
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let isDoubleTrack = false;
+let currentCourse = 'management'; // 'management' | 'specialist'
+
+// G1・G2は共通、G3以降はコース別
+const COMMON_GRADES     = [1, 2];
+const SPECIALIST_GRADES = [3, 4, 5, 6];
+
+function isCommonGrade(gid) { return COMMON_GRADES.includes(gid); }
+
+function getGradeDef(gid) {
+  if (isDoubleTrack && currentCourse === 'specialist' && SPECIALIST_GRADES.includes(gid)) {
+    return GRADES_SPECIALIST.find(g => g.id === gid);
+  }
+  return GRADES.find(g => g.id === gid);
+}
+
+function getCourseLabel() {
+  return currentCourse === 'management' ? '管理職コース' : '専門職コース';
+}
+
+function switchCourse(course) {
+  currentCourse = course;
+  // タブUIの更新
+  document.getElementById('course-tab-management').classList.toggle('active', course === 'management');
+  document.getElementById('course-tab-specialist').classList.toggle('active', course === 'specialist');
+  // 等級セクションを再描画
+  rebuildGradeSections();
+  // チップも更新
+  rebuildGradeChips();
+  activateGrade(currentGrade);
+  // 選択状態を同期
+  GRADES.forEach(g => refreshCheckboxes(g.id));
+}
+
+function buildCourseBar() {
+  if (!isDoubleTrack) return;
+  const modeBar = document.querySelector('.mode-bar');
+  if (!modeBar || document.getElementById('course-bar')) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'course-bar';
+  bar.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto';
+  bar.innerHTML = `
+    <span style="font-size:11px;color:var(--text-tertiary);font-weight:500">コース：</span>
+    <button id="course-tab-management" onclick="switchCourse('management')"
+      style="padding:5px 16px;border-radius:20px;font-size:11px;font-family:inherit;cursor:pointer;
+             border:1px solid var(--accent);background:var(--accent);color:#fff;transition:all .15s">
+      👔 管理職コース
+    </button>
+    <button id="course-tab-specialist" onclick="switchCourse('specialist')"
+      style="padding:5px 16px;border-radius:20px;font-size:11px;font-family:inherit;cursor:pointer;
+             border:1px solid var(--border);background:transparent;color:var(--text-secondary);transition:all .15s">
+      🔬 専門職コース
+    </button>
+    <span style="font-size:10px;color:var(--text-tertiary)">G3以降のみ分岐</span>`;
+  modeBar.appendChild(bar);
+}
+
+function rebuildGradeChips() {
+  const container = document.getElementById('grade-chips');
+  container.innerHTML = '';
+  const gradeDefs = GRADES; // G1〜G6は共通（IDは同じ）
+  gradeDefs.forEach(g => {
+    const gDef = getGradeDef(g.id);
+    const chip = document.createElement('div');
+    chip.className = 'grade-chip';
+    chip.id = 'chip-' + g.id;
+    chip.style.background = gDef.color;
+    chip.style.color = gDef.textColor;
+    // G1・G2は「共通」バッジ
+    const badge = (isDoubleTrack && isCommonGrade(g.id))
+      ? '<div style="font-size:8px;opacity:.7;margin-top:1px">共通</div>'
+      : '';
+    chip.innerHTML = `<div class="grade-chip-num">${gDef.code}</div><div class="grade-chip-name">${gDef.abbr}</div>${badge}`;
+    chip.onclick = () => activateGrade(g.id);
+    container.appendChild(chip);
+  });
+}
+
+function rebuildGradeSections() {
+  const container = document.getElementById('grade-sections');
+  container.innerHTML = '';
+  GRADES.forEach(g => {
+    const sec = document.createElement('div');
+    sec.className = 'grade-section';
+    sec.id = 'grade-sec-' + g.id;
+    const gDef = getGradeDef(g.id);
+    sec.innerHTML = buildGradeHTML(gDef);
+    container.appendChild(sec);
+  });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   選定状態の管理（コース対応に拡張）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// management: G1〜G6、specialist: G3〜G6のみ（G1・G2はmanagementを共用）
+let selectedComps = {
+  management: {},
+  specialist: {},
+};
+
+function _initSelectedComps() {
+  GRADES.forEach(g => {
+    selectedComps.management[g.id] = new Set(g.recommended);
+  });
+  // GRADES_SPECIALISTはオブジェクトの配列なのでgでループ（gidではない）
+  GRADES_SPECIALIST.forEach(g => {
+    selectedComps.specialist[g.id] = new Set(g.recommended || []);
+  });
+  // specialistのG1・G2はmanagementと共用（参照を共有しない、読み取りのみ）
+}
+
+function _getComps(gid) {
+  if (isDoubleTrack && currentCourse === 'specialist' && !isCommonGrade(gid)) {
+    return selectedComps.specialist[gid] || new Set();
+  }
+  return selectedComps.management[gid] || new Set();
+}
+
+function _setComp(gid, cid, val) {
+  if (isDoubleTrack && currentCourse === 'specialist' && !isCommonGrade(gid)) {
+    if (!selectedComps.specialist[gid]) selectedComps.specialist[gid] = new Set();
+    val ? selectedComps.specialist[gid].add(cid) : selectedComps.specialist[gid].delete(cid);
+    // G1・G2共通の場合はmanagementも同時に更新
+  } else {
+    if (!selectedComps.management[gid]) selectedComps.management[gid] = new Set();
+    val ? selectedComps.management[gid].add(cid) : selectedComps.management[gid].delete(cid);
+    // G1・G2は共通なのでspecialistにも反映
+    if (isCommonGrade(gid)) {
+      if (!selectedComps.specialist[gid]) selectedComps.specialist[gid] = new Set();
+      val ? selectedComps.specialist[gid].add(cid) : selectedComps.specialist[gid].delete(cid);
+    }
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   初期化
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('meta-date').textContent = new Date().toLocaleDateString('ja-JP');
+
+  // URLパラメータからメインシステムの設計情報を受け取る
+  const params = new URLSearchParams(location.search);
+  const importData = applyImportParams(params);
+
+  // doubleTrackフラグをセット
+  isDoubleTrack = params.get('doubleTrack') === '1';
+
+  // 選定状態を初期化（コース対応）
+  _initSelectedComps();
+
+  // localStorageから復元
+  loadFromStorage();
+
+  // 複線型の場合はコース切り替えバーを表示
+  if (isDoubleTrack) {
+    buildCourseBar();
+    // 等級セクションのtitleにコース表示を付加
+    const sectionTitle = document.querySelector('.section .section-title');
+    if (sectionTitle && sectionTitle.textContent.includes('等級を選択')) {
+      sectionTitle.innerHTML += ' <span style="font-size:10px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:8px">複線型：コースを切り替えて選定してください</span>';
+    }
+  }
+
+  buildGradeChips();
+  buildGradeSections();
+  activateGrade(1);
+
+  if (importData.company) {
+    showImportBanner(importData);
+  }
+
+  // URLパラメータがない場合のフォールバック
+  if (!importData.company) {
+    try {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith('hr_grade_import_'));
+      if (keys.length) {
+        const latest = JSON.parse(localStorage.getItem(keys[keys.length - 1]) || 'null');
+        if (latest?.companyName && latest.companyName !== '会社名未設定') {
+          const badge = document.getElementById('header-company-badge');
+          const badgeName = document.getElementById('header-company-name');
+          if (badge && badgeName) {
+            badgeName.textContent = latest.companyName;
+            badge.style.display = 'flex';
+          }
+          // ダブルラダー情報もフォールバックで引き継ぐ
+          if (!isDoubleTrack && latest.doubleTrack) {
+            isDoubleTrack = true;
+            buildCourseBar();
+          }
+        }
+      }
+    } catch(e) {}
+  }
+});
+
+function applyImportParams(params) {
+  const projId   = params.get('projectId') || 'default';
+  const company  = params.get('company') || '';
+  const industry = params.get('industry') || '';
+  const grades   = parseInt(params.get('grades')) || 6;
+  const axis     = params.get('axis') || '';
+  const type9    = params.get('type9') || '';
+  const doubleTrack = params.get('doubleTrack') === '1';
+  const createdAt   = params.get('createdAt') || '';
+
+  // プロジェクトIDをグローバルに設定（保存・読み込みキーが切り替わる）
+  _projectId = projId;
+
+  if (!company) return {};
+
+  // ヘッダーに会社名バッジを表示
+  const badge = document.getElementById('header-company-badge');
+  const badgeName = document.getElementById('header-company-name');
+  if (badge && badgeName && company) {
+    badgeName.textContent = company;
+    badge.style.display = 'flex';
+  }
+
+  // 表紙情報を更新
+  const coverEl = document.getElementById('cover-company');
+  if (coverEl) coverEl.textContent = company + ' — 等級定義書';
+  const coverSub = document.getElementById('cover-system');
+  if (coverSub) coverSub.textContent = `${axis || '人事等級制度'} ／ 推奨類型：${type9}`;
+
+  const metaAxis = document.getElementById('meta-axis');
+  if (metaAxis) metaAxis.textContent = axis || '—';
+  const metaGrades = document.getElementById('meta-grades');
+  if (metaGrades) metaGrades.textContent = `${grades}段階`;
+  const metaEval = document.getElementById('meta-eval');
+  if (metaEval) metaEval.textContent = doubleTrack ? 'コンピテンシー（ダブルラダー）× MBO' : 'コンピテンシー × MBO';
+  const metaDate = document.getElementById('meta-date');
+  if (metaDate && createdAt) metaDate.textContent = createdAt;
+
+  // インポートキー経由で追加情報を取得（同一オリジン時のみ有効）
+  try {
+    const imp = JSON.parse(localStorage.getItem(`hr_grade_import_${projId}`) || 'null');
+    if (imp && imp.companyName === company) {
+      // 将来の拡張：weightsやevalMethodをUIに反映
+    }
+  } catch(e) {}
+
+  return { company, industry, grades, axis, type9, doubleTrack, projId };
+}
+
+function showImportBanner(data) {
+  const banner = document.createElement('div');
+  banner.style.cssText = `
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--accent);color:#fff;padding:12px 24px;
+    border-radius:10px;font-size:12px;font-family:'Noto Sans JP',sans-serif;
+    z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);
+    display:flex;align-items:center;gap:12px;max-width:90vw;
+  `;
+  banner.innerHTML = `
+    <span style="font-size:16px">✓</span>
+    <span><strong>${data.company}</strong> の設計情報を読み込みました。
+    ${data.type9 ? `推奨類型：${data.type9} ／ ` : ''}
+    ${data.grades}段階等級${data.doubleTrack ? '（ダブルラダー）' : ''}</span>
+  `;
+  document.body.appendChild(banner);
+  setTimeout(() => {
+    banner.style.transition = 'opacity .8s';
+    banner.style.opacity = '0';
+    setTimeout(() => banner.remove(), 900);
+  }, 4000);
+}
+
+function buildGradeChips() { rebuildGradeChips(); }
+
+function activateGrade(gid) {
+  currentGrade = gid;
+  document.querySelectorAll('.grade-chip').forEach(c => c.classList.remove('selected'));
+  const chip = document.getElementById('chip-' + gid);
+  if (chip) chip.classList.add('selected');
+  document.querySelectorAll('.grade-section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('grade-sec-' + gid);
+  if (sec) sec.classList.add('active');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   等級セクション生成
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function buildGradeSections() { rebuildGradeSections(); }
+
+function buildGradeHTML(g) {
+  const cats = [...new Set(COMPS.map(c => c.cat))];
+  const comps = _getComps(g.id);
+  // 共通グレードの場合はバッジを表示
+  const isCommon = isDoubleTrack && isCommonGrade(g.id);
+  const commonBadge = isCommon
+    ? `<div style="display:inline-block;font-size:10px;background:#EDF7F2;color:#2D6A4F;padding:2px 10px;border-radius:20px;margin-bottom:12px;font-weight:500">
+        ✓ G1・G2は管理職・専門職コース共通の選定です
+       </div>`
+    : '';
+
+  // コンピテンシー選定リスト
+  let compListHTML = '';
+  cats.forEach(cat => {
+    const items = COMPS.filter(c => c.cat === cat);
+    compListHTML += `<div class="comp-cat-header">${cat}</div>`;
+    items.forEach(c => {
+      const isChecked = comps.has(c.id);
+      const inRange = c.gradeMin <= g.id && c.gradeMax >= g.id;
+      compListHTML += `
+        <div class="comp-item" id="ci-${g.id}-${c.id}" onclick="toggleComp(${g.id},${c.id})">
+          <div class="comp-check ${isChecked ? 'checked' : ''}" id="chk-${g.id}-${c.id}">
+            <svg class="comp-check-mark" viewBox="0 0 10 10" fill="none">
+              <path d="M1.5 5L4 7.5L8.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+              <span class="comp-name">${c.name}</span>
+              <span class="comp-cat-tag">${cat}</span>
+              ${inRange
+                ? '<span style="font-size:9px;color:#2D6A4F;background:#EDF7F2;padding:1px 5px;border-radius:10px">推奨等級</span>'
+                : '<span style="font-size:9px;color:#9C9A94;background:#F1EFE8;padding:1px 5px;border-radius:10px">等級外（任意）</span>'}
+            </div>
+            <div class="comp-note">${c.def.substring(0,55)}${c.def.length>55?'…':''}</div>
+          </div>
+        </div>`;
+    });
+  });
+
+  return `
+    <div class="section">
+      <div class="grade-header">
+        <div class="grade-badge" style="background:${g.color};color:${g.textColor}">${g.code}</div>
+        <div>
+          <div class="grade-title">${g.name}</div>
+          <div style="font-size:13px;font-weight:500;color:var(--accent);margin-top:2px">${g.concept}</div>
+          <div style="font-size:12px;color:var(--text-secondary)">${g.conceptDesc}</div>
+        </div>
+      </div>
+
+      <div class="def-box">
+        <div class="def-box-title">等級定義</div>
+        <div class="def-box-body">${g.def}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div class="promo-card">
+          <div class="promo-card-title">期待するミッション</div>
+          <div class="promo-card-body">${g.mission}</div>
+        </div>
+        <div class="promo-card">
+          <div class="promo-card-title">業務・判断の範囲</div>
+          <div class="promo-card-body">${g.scope}</div>
+        </div>
+      </div>
+
+      <div style="background:#F7F6F2;border-radius:8px;padding:14px 16px;border-left:3px solid var(--accent-mid)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--accent);margin-bottom:5px">等級（人事的な格付け）</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">${g.gradeNote}</div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:5px">職位との関係（組織的な格付け）</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">${g.positionNote}</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text-tertiary)">
+          ※ 昇格・降格基準は複数期の総合評価の累積をもとに別途定める。等級と職位の変更は独立して行なう。
+        </div>
+      </div>
+    </div>
+
+    <div class="section edit-only">
+      <div class="section-title">コンピテンシー選定（この等級で評価する項目を選ぶ）${isDoubleTrack ? `<span style="font-size:10px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:8px;font-weight:400">${getCourseLabel()}</span>` : ''}</div>
+      ${commonBadge}
+      <div class="comp-actions-row">
+        <span class="comp-count-badge" id="count-${g.id}">${_getComps(g.id).size}項目選定中</span>
+        <div class="comp-quick-btns">
+          <button class="comp-quick-btn" onclick="selectRecommended(${g.id})">推奨のみに戻す</button>
+          <button class="comp-quick-btn" onclick="selectAll(${g.id})">全選択</button>
+          <button class="comp-quick-btn" onclick="clearAll(${g.id})">全解除</button>
+        </div>
+      </div>
+      <div class="comp-selection-mode">${compListHTML}</div>
+    </div>
+
+    <div class="section view-only" style="display:none">
+      <div class="section-title">選定コンピテンシー（<span id="vcount-${g.id}">${_getComps(g.id).size}</span>項目）と行動基準${isDoubleTrack ? `<span style="font-size:10px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:8px">${getCourseLabel()}</span>` : ''}</div>
+      <div id="view-comp-list-${g.id}"></div>
+    </div>`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   コンピテンシーの選定操作（コース対応）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleComp(gid, cid) {
+  const comps = _getComps(gid);
+  const newVal = !comps.has(cid);
+  _setComp(gid, cid, newVal);
+  document.getElementById('chk-' + gid + '-' + cid)?.classList.toggle('checked', newVal);
+  updateCount(gid);
+  saveToStorage();
+}
+
+function selectRecommended(gid) {
+  const gDef = getGradeDef(gid);
+  const rec  = new Set(gDef.recommended);
+  // setの内容を入れ替え
+  const comps = _getComps(gid);
+  comps.clear();
+  rec.forEach(id => _setComp(gid, id, true));
+  refreshCheckboxes(gid);
+}
+
+function selectAll(gid) {
+  COMPS.forEach(c => _setComp(gid, c.id, true));
+  refreshCheckboxes(gid);
+}
+
+function clearAll(gid) {
+  COMPS.forEach(c => _setComp(gid, c.id, false));
+  refreshCheckboxes(gid);
+}
+
+function refreshCheckboxes(gid) {
+  const comps = _getComps(gid);
+  COMPS.forEach(c => {
+    const chk = document.getElementById('chk-' + gid + '-' + c.id);
+    if (chk) chk.classList.toggle('checked', comps.has(c.id));
+  });
+  updateCount(gid);
+  saveToStorage();
+}
+
+function updateCount(gid) {
+  const n = _getComps(gid).size;
+  const el = document.getElementById('count-' + gid);
+  if (el) el.textContent = n + '項目選定中';
+  const vel = document.getElementById('vcount-' + gid);
+  if (vel) vel.textContent = n;
+  updateViewList(gid);
+}
+
+function updateViewList(gid) {
+  const container = document.getElementById('view-comp-list-' + gid);
+  if (!container) return;
+  const cats = [...new Set(COMPS.map(c => c.cat))];
+  let html = '';
+  const g = GRADES.find(x => x.id === gid);
+  if (!g) return; // 等級定義が見つからない場合の防御
+  const selectedSet = _getComps(gid); // コース対応済み取得関数を使用
+  cats.forEach(cat => {
+    const items = COMPS.filter(c => c.cat === cat && selectedSet.has(c.id));
+    if (!items.length) return;
+    html += `<div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--border)">${cat}</div>`;
+    items.forEach((c, idx) => {
+      html += `
+        <div class="view-comp-item">
+          <div class="view-comp-num" style="background:${g.color};color:${g.textColor}">${idx+1}</div>
+          <div class="view-comp-body">
+            <div class="view-comp-name">${c.name}</div>
+            <div class="view-comp-def">${c.def}</div>
+            <div style="font-size:11px;font-weight:500;color:var(--text-tertiary);margin-bottom:4px">OKな行動：</div>
+            <ul class="ok-actions">${c.ok.map(o => `<li>${o}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+    });
+  });
+  container.innerHTML = html;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   モード切替
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-edit-btn').classList.toggle('active', mode === 'edit');
+  document.getElementById('mode-view-btn').classList.toggle('active', mode === 'view');
+  document.querySelectorAll('.edit-only').forEach(el => el.style.display = mode === 'edit' ? 'block' : 'none');
+  document.querySelectorAll('.view-only').forEach(el => el.style.display = mode === 'view' ? 'block' : 'none');
+  if (mode === 'view') {
+    GRADES.forEach(g => updateViewList(g.id));
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   localStorage 保存・復元
+   projectIdベースでキーを動的に切り替え
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const STORAGE_KEY_BASE = 'hr_grade_sheet_v1';
+let _projectId = 'default'; // URLパラメータから設定される
+
+function _gsKey()          { return `hr_grade_sheet_${_projectId}`; }
+function _selectionsKey()  { return `hr_grade_selections_${_projectId}`; }
+function _importKey()      { return `hr_grade_import_${_projectId}`; }
+
+function saveToStorage() {
+  // management コース（G1〜G6）
+  const mgmt = {};
+  GRADES.forEach(g => { mgmt[g.id] = [..._getComps_raw('management', g.id)]; });
+  try { localStorage.setItem(_gsKey(), JSON.stringify(mgmt)); } catch(e) {}
+
+  // specialist コース（G3〜G6）- doubleTrack時のみ
+  if (isDoubleTrack) {
+    const spec = {};
+    GRADES.forEach(g => { spec[g.id] = [..._getComps_raw('specialist', g.id)]; });
+    try { localStorage.setItem(_gsKey() + '_specialist', JSON.stringify(spec)); } catch(e) {}
+  }
+}
+
+function _getComps_raw(course, gid) {
+  // G1・G2はmanagementを使う（共通）
+  if (course === 'specialist' && isCommonGrade(gid)) {
+    return selectedComps.management[gid] || new Set();
+  }
+  return selectedComps[course]?.[gid] || new Set();
+}
+
+function loadFromStorage() {
+  try {
+    // management コース（旧形式との互換含む）
+    const raw = localStorage.getItem(_gsKey()) || localStorage.getItem(STORAGE_KEY_BASE);
+    if (raw) {
+      const data = JSON.parse(raw);
+      GRADES.forEach(g => {
+        if (data[g.id]) selectedComps.management[g.id] = new Set(data[g.id]);
+      });
+    }
+    // specialist コース
+    const rawSpec = localStorage.getItem(_gsKey() + '_specialist');
+    if (rawSpec) {
+      const dataSpec = JSON.parse(rawSpec);
+      GRADES.forEach(g => {
+        if (dataSpec[g.id]) selectedComps.specialist[g.id] = new Set(dataSpec[g.id]);
+      });
+    }
+  } catch(e) {}
+}
+
+function copyConfig() {
+  // 管理職コースの選定データ
+  const mgmtData = {};
+  GRADES.forEach(g => { mgmtData[g.id] = [..._getComps_raw('management', g.id)]; });
+
+  // 専門職コースの選定データ（G3〜G6）
+  const specData = {};
+  if (isDoubleTrack) {
+    GRADES.forEach(g => { specData[g.id] = [..._getComps_raw('specialist', g.id)]; });
+  }
+
+  // detail（定義・OKな行動含む）
+  const buildDetail = (compsData) => {
+    const detail = {};
+    GRADES.forEach(g => {
+      detail[g.id] = (compsData[g.id] || []).map(cid => {
+        const c = COMPS.find(x => x.id === cid);
+        return c ? { id:c.id, cat:c.cat, name:c.name, def:c.def, ok:c.ok } : null;
+      }).filter(Boolean);
+    });
+    return detail;
+  };
+
+  const exportData = {
+    isDoubleTrack,
+    management: { selections: mgmtData, detail: buildDetail(mgmtData) },
+    specialist:  isDoubleTrack ? { selections: specData, detail: buildDetail(specData) } : null,
+    // 後方互換用：管理職コースをトップレベルにも展開
+    selections: mgmtData,
+    detail: buildDetail(mgmtData),
+    exportedAt: new Date().toLocaleDateString('ja-JP'),
+    totalSelected: Object.values(mgmtData).reduce((s, arr) => s + arr.length, 0),
+  };
+
+  const json = JSON.stringify(exportData);
+
+  // localStorageに保存（メインシステムが読み取れるように）
+  try { localStorage.setItem(_selectionsKey(), json); } catch(e) {}
+
+  navigator.clipboard.writeText(json).then(() => {
+    const btn = document.querySelector('[onclick="copyConfig()"]');
+    const orig = btn.textContent;
+    btn.textContent = '✓ コピー完了';
+    btn.style.background = '#2D6A4F';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2500);
+
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2D6A4F;color:#fff;padding:12px 20px;border-radius:8px;font-size:12px;font-family:inherit;z-index:9999;opacity:1;transition:opacity .8s;pointer-events:none';
+    const total = Object.values(mgmtData).reduce((s,arr)=>s+arr.length,0);
+    toast.textContent = isDoubleTrack
+      ? `管理職・専門職コースの選定内容をコピーしました。評価シート生成時に自動反映されます。`
+      : `選定内容（${total}項目）をコピーしました。評価シート生成時に自動反映されます。`;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 900); }, 3500);
+
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = json;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    alert('選定内容をクリップボードにコピーしました。');
+  });
+}
+</script>
+</body>
+</html>

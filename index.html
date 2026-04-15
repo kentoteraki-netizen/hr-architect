@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Architect — 人事制度構築システム</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --border: #E2DED6;
+  --text-primary: #1A1916;
+  --text-secondary: #6B6860;
+  --text-tertiary: #9C9A94;
+  --accent: #2B4C7E;
+  --accent-light: #EBF0F8;
+  --accent-mid: #5B7FBE;
+  --success: #2D6A4F;
+  --success-bg: #EDF7F2;
+  --warn: #8B4513;
+  --warn-bg: #FDF5EE;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--accent);
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+.header-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: .01em;
+}
+.header-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,.65);
+  margin-left: 12px;
+}
+.header-badge {
+  font-size: 11px;
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.3);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, #1a3a6e 60%, #0f2548 100%);
+  padding: 80px 40px 72px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(91,127,190,.25) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(91,127,190,.18) 0%, transparent 40%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: rgba(255,255,255,.6);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 44px;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.hero-desc {
+  font-size: 15px;
+  color: rgba(255,255,255,.78);
+  max-width: 560px;
+  margin: 0 auto 40px;
+  line-height: 1.8;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all .18s;
+  box-shadow: 0 4px 20px rgba(0,0,0,.2);
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.28);
+}
+.hero-cta-arrow { font-size: 16px; transition: transform .18s; }
+.hero-cta:hover .hero-cta-arrow { transform: translateX(4px); }
+
+/* ── Flow ── */
+.flow-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 64px 24px 0;
+}
+.section-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent-mid);
+  margin-bottom: 10px;
+}
+.section-heading {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.section-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 36px;
+  line-height: 1.7;
+}
+
+.flow-steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+  margin-bottom: 64px;
+}
+.flow-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.flow-step + .flow-step::before {
+  content: '→';
+  position: absolute;
+  left: -12px;
+  top: 22px;
+  font-size: 18px;
+  color: var(--accent-mid);
+  transform: none;
+}
+.flow-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(43,76,126,.3);
+}
+.flow-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.flow-note {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+/* ── Tool Cards ── */
+.tools-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+.tool-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.tool-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all .18s;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity .18s;
+}
+.tool-card:hover {
+  border-color: var(--accent-mid);
+  box-shadow: 0 8px 32px rgba(43,76,126,.12);
+  transform: translateY(-3px);
+}
+.tool-card:hover::before { opacity: 1; }
+
+.tool-card-main {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, var(--accent-light) 0%, var(--surface) 100%);
+  border-color: var(--accent-mid);
+  padding: 32px 28px;
+}
+.tool-card-main::before { opacity: 1; }
+
+.tool-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--accent-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.tool-card-main .tool-icon {
+  width: 52px;
+  height: 52px;
+  background: var(--accent);
+  font-size: 24px;
+}
+.tool-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent-mid);
+  background: var(--accent-light);
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+.tool-card-main .tool-tag {
+  background: rgba(43,76,126,.12);
+  color: var(--accent);
+}
+.tool-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.tool-card-main .tool-title { font-size: 20px; }
+.tool-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  flex: 1;
+}
+.tool-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tool-features li {
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+.tool-features li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--success);
+  font-size: 10px;
+  font-weight: 700;
+}
+.tool-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 4px;
+}
+.tool-action-arrow { transition: transform .18s; }
+.tool-card:hover .tool-action-arrow { transform: translateX(4px); }
+
+/* ── Status Cards ── */
+.status-section {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.status-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+.status-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.status-project-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  margin-bottom: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .12s;
+}
+.status-project-item:hover { background: var(--accent-light); }
+.status-project-name {
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+.status-project-date {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+.status-empty {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding: 16px 0;
+  text-align: center;
+}
+
+.tip-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tip-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.tip-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.tip-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ── Footer ── */
+footer {
+  background: #1A1916;
+  color: #9C9A94;
+  text-align: center;
+  font-size: 11px;
+  padding: 20px 24px;
+}
+footer span { color: #555; margin: 0 6px; }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim { animation: fadeInUp .45s ease both; }
+.anim-d1 { animation-delay: .08s; }
+.anim-d2 { animation-delay: .16s; }
+.anim-d3 { animation-delay: .24s; }
+.anim-d4 { animation-delay: .32s; }
+
+/* ── Responsive ── */
+@media (max-width: 680px) {
+  .hero { padding: 52px 20px 48px; }
+  .hero-title { font-size: 30px; }
+  .tool-cards { grid-template-columns: 1fr; }
+  .tool-card-main { grid-column: 1; }
+  .status-grid { grid-template-columns: 1fr; }
+  .flow-steps { flex-direction: column; gap: 16px; }
+  .flow-step + .flow-step::before { content: '↓'; left: 50%; top: -22px; transform: translateX(-50%); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div style="display:flex;align-items:baseline;gap:8px">
+    <span class="header-logo">HR Architect</span>
+    <span class="header-sub">人事制度構築システム</span>
+  </div>
+  <div class="header-badge">ポータル</div>
+</header>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-eyebrow">HR System Design Platform</div>
+  <h1 class="hero-title anim">人事制度を、<br>一本筋の通った設計で。</h1>
+  <p class="hero-desc anim anim-d1">
+    等級・評価・給与の三位一体設計を、ウィザード形式でブラウザ完結。
+    コンサルタントの思考プロセスをそのままシステム化しました。
+  </p>
+  <a href="hr_system_v1.html" class="hero-cta anim anim-d2">
+    制度設計をはじめる
+    <span class="hero-cta-arrow">→</span>
+  </a>
+</section>
+
+<!-- ── Flow ── -->
+<section class="flow-section">
+  <div class="section-eyebrow">Design Workflow</div>
+  <h2 class="section-heading">4ステップで制度の骨格が完成</h2>
+  <p class="section-sub">ポリシーの言語化から規程ドラフトまで、一気通貫で設計できます。</p>
+
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-label">基本情報入力</div>
+      <div class="flow-note">会社名・業種・<br>従業員数・理念</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-label">ポリシー設計</div>
+      <div class="flow-note">10軸スライダーで<br>人事哲学を言語化</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-label">AI診断・推奨</div>
+      <div class="flow-note">9類型モデルで<br>最適制度を提案</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-label">文書・規程出力</div>
+      <div class="flow-note">等級定義書・給与<br>テーブル・規程DL</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Tool Cards ── -->
+<section class="tools-section">
+  <div class="section-eyebrow">Tools</div>
+  <h2 class="section-heading">3つのツールが連携して動く</h2>
+  <p class="section-sub">メインシステムで設計した内容が、等級定義書・給与設計システムにシームレスに引き継がれます。</p>
+
+  <div class="tool-cards">
+
+    <!-- Main System -->
+    <a href="hr_system_v1.html" class="tool-card tool-card-main">
+      <div style="display:flex;align-items:flex-start;gap:16px">
+        <div class="tool-icon">🏛️</div>
+        <div style="flex:1">
+          <div class="tool-tag">Step 1–4 ・ Main</div>
+          <div class="tool-title" style="margin-top:6px">人事制度構築システム</div>
+          <div class="tool-desc">制度設計の出発点。会社情報とポリシースコアを入力するだけで、
+          AIが最適な等級・評価・報酬の組み合わせを推奨。
+          複数プロジェクトを並行管理でき、設計内容はブラウザに自動保存されます。</div>
+        </div>
+      </div>
+      <ul class="tool-features" style="flex-direction:row;flex-wrap:wrap;gap:6px 20px">
+        <li>9類型スコアリングエンジン</li>
+        <li>10軸ポリシースライダー</li>
+        <li>設計調整チャット（Claude AI）</li>
+        <li>規程文書テキスト生成</li>
+        <li>マルチプロジェクト管理</li>
+        <li>Excel出力（評価・給与）</li>
+      </ul>
+      <div class="tool-action">設計を開始する <span class="tool-action-arrow">→</span></div>
+    </a>
+
+    <!-- Grade Sheet -->
+    <a href="hr_grade_sheet.html" class="tool-card">
+      <div class="tool-icon">📋</div>
+      <div class="tool-tag">Output A</div>
+      <div class="tool-title">等級定義書</div>
+      <div class="tool-desc">
+        G1〜G6の各等級に対して、45項目のコンピテンシーライブラリから
+        行動要件を選定。管理職・スペシャリストのダブルラダーにも対応。
+      </div>
+      <ul class="tool-features">
+        <li>コンピテンシー選定モード</li>
+        <li>完成プレビューモード</li>
+        <li>ダブルラダー（複線型）対応</li>
+        <li>印刷 / PDF出力</li>
+      </ul>
+      <div class="tool-action">開く <span class="tool-action-arrow">→</span></div>
+    </a>
+
+    <!-- Salary Designer -->
+    <a href="hr_salary_designer.html" class="tool-card">
+      <div class="tool-icon">💴</div>
+      <div class="tool-tag">Output B</div>
+      <div class="tool-title">給与テーブル設計</div>
+      <div class="tool-desc">
+        G1初任給・等級間倍率・ステップ数を設定するだけで
+        基本給テーブル・年収レンジ・昇降給マトリクスをリアルタイム生成。
+      </div>
+      <ul class="tool-features">
+        <li>基本給テーブル自動計算</li>
+        <li>業種別市場水準との比較</li>
+        <li>人件費シミュレーション</li>
+        <li>Excel（.xlsx）エクスポート</li>
+      </ul>
+      <div class="tool-action">開く <span class="tool-action-arrow">→</span></div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ── Status / Tips ── -->
+<section class="status-section">
+  <div class="status-grid">
+
+    <!-- Projects -->
+    <div class="status-card">
+      <div class="status-card-title">保存済みプロジェクト</div>
+      <div id="project-list-portal">
+        <div class="status-empty">読み込み中...</div>
+      </div>
+      <a href="hr_system_v1.html"
+         style="display:block;margin-top:10px;text-align:center;font-size:12px;color:var(--accent);
+                background:var(--accent-light);padding:8px;border-radius:8px;text-decoration:none;
+                transition:background .12s"
+         onmouseover="this.style.background='#d6e3f4'"
+         onmouseout="this.style.background='var(--accent-light)'">
+        + 新規プロジェクトを作成
+      </a>
+    </div>
+
+    <!-- Tips -->
+    <div class="status-card">
+      <div class="status-card-title">設計のヒント</div>
+      <ul class="tip-list">
+        <li class="tip-item">
+          <span class="tip-icon">💡</span>
+          <span class="tip-text">等級と職位は必ず分離して運用。職位は任命・解任で、等級は評価の積み上げで変動させるのが原則です。</span>
+        </li>
+        <li class="tip-item">
+          <span class="tip-icon">⚠️</span>
+          <span class="tip-text">既存制度からの移行は不利益変更に注意。調整手当と十分な説明期間（最低1年）を設けてください。</span>
+        </li>
+        <li class="tip-item">
+          <span class="tip-icon">🔗</span>
+          <span class="tip-text">メインシステムの「制度設計書を生成」から等級定義書・給与設計を開くと、設計データが自動引き継ぎされます。</span>
+        </li>
+        <li class="tip-item">
+          <span class="tip-icon">📊</span>
+          <span class="tip-text">給与テーブルは整合性チェックタブで「開差型」と「市場乖離」を必ず確認してから確定してください。</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  HR Architect <span>|</span> 人事制度設計ツール <span>|</span> ブラウザ完結・サーバー不要
+</footer>
+
+<script>
+/* ── プロジェクト一覧をlocalStorageから読み込み ── */
+(function renderProjects() {
+  const container = document.getElementById('project-list-portal');
+  try {
+    const list = JSON.parse(localStorage.getItem('hr_project_list') || '[]');
+    if (!list.length) {
+      container.innerHTML = '<div class="status-empty">まだプロジェクトがありません</div>';
+      return;
+    }
+
+    const currentId = localStorage.getItem('hr_project_current') || list[0]?.id;
+    const html = list.map(proj => {
+      const isActive = proj.id === currentId;
+      return `
+        <div class="status-project-item" onclick="openProject('${proj.id}')"
+             title="${isActive ? '現在のプロジェクト' : 'クリックして切り替え'}">
+          <span class="status-project-name">
+            ${isActive ? '● ' : ''}${escHtml(proj.name)}
+          </span>
+          <span class="status-project-date">${escHtml(proj.createdAt || '')}</span>
+        </div>`;
+    }).join('');
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = '<div class="status-empty">読み込みエラー</div>';
+  }
+})();
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function openProject(id) {
+  try {
+    localStorage.setItem('hr_project_current', id);
+  } catch(e) {}
+  window.location.href = 'hr_system_v1.html';
+}
+</script>
+</body>
+</html>
