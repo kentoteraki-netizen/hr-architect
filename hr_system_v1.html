@@ -2796,27 +2796,120 @@ function renderResult() {
   // 昇降格判定フロー
   html += buildPromotionSection(gc, promoPeriod, assessment, ratingScale);
 
-  // 次のアクション
-  html += `<div class="action-btns">
-    <div class="action-btn" onclick="openOutputModal('grade')">
-      <div class="action-btn-title">等級定義書を生成</div>
-      <div class="action-btn-sub">各等級の能力・行動要件の定義書</div>
-    </div>
-    <div class="action-btn" onclick="openOutputModal('eval')">
-      <div class="action-btn-title">評価シートを生成</div>
-      <div class="action-btn-sub">評価項目・ウェイト・評価基準の一覧</div>
-    </div>
-    <div class="action-btn" onclick="openOutputModal('salary')">
-      <div class="action-btn-title">報酬テーブルを生成</div>
-      <div class="action-btn-sub">昇給マトリクス・給与レンジの設計</div>
-    </div>
-    <div class="action-btn" onclick="openOutputModal('rules')">
-      <div class="action-btn-title">規程ドラフトを生成</div>
-      <div class="action-btn-sub">等級・評価・賃金規程の雛形</div>
-    </div>
-  </div>`;
+  // ネクストアクション（ステップ形式）
+  html += buildNextActionSteps();
 
   document.getElementById('result-area').innerHTML = html;
+}
+
+/* ───────────────────────────────────
+   ネクストアクション ステップ形式
+ */
+function buildNextActionSteps() {
+  const hasGoogle = !!localStorage.getItem('hr_google_access_token');
+  const steps = [
+    {
+      num: 1,
+      icon: '📋',
+      title: '等級定義書を作成する',
+      desc: '各等級の定義・ミッション・コンピテンシーを選定する',
+      status: 'todo',
+      actions: [
+        { label: '等級定義書を開く →', onclick: "openGradeSheet()", primary: true },
+      ],
+      note: 'G1〜G6の各等級に対して45項目のコンピテンシーライブラリから行動要件を選定します。選定内容は評価シートに自動反映されます。',
+    },
+    {
+      num: 2,
+      icon: '💴',
+      title: '給与テーブルを設計する',
+      desc: '初任給・等級間倍率・昇降給マトリクスを設定する',
+      status: 'todo',
+      actions: [
+        { label: '給与テーブルを設計する →', onclick: "closeOutputModal();openSalaryDesigner()", primary: true },
+      ],
+      note: '設計した数値はExcel・Google Sheets出力に自動反映されます。人件費シミュレーションで移行影響も試算できます。',
+    },
+    {
+      num: 3,
+      icon: '📊',
+      title: '評価シートを出力する',
+      desc: '等級定義書の選定内容が自動反映された評価シートを出力',
+      status: 'todo',
+      actions: [
+        { label: 'Excel DL', onclick: "downloadEvalSheet(this)", primary: false },
+        ...(hasGoogle ? [{ label: 'Google Sheetsで開く', onclick: "exportEvalToSheets()", primary: true }] : []),
+      ],
+      note: hasGoogle
+        ? 'Google連携済み：Sheetsに直接出力できます。'
+        : 'Google連携すると直接Sheetsに出力できます。右上「🔗 Google連携」から設定してください。',
+    },
+    {
+      num: 4,
+      icon: '💰',
+      title: '給与テーブルを出力する',
+      desc: '基本給テーブル・昇降給マトリクス・賞与テーブルを出力',
+      status: 'todo',
+      actions: [
+        { label: 'Excel DL', onclick: "downloadSalaryTable(this)", primary: false },
+        ...(hasGoogle ? [{ label: 'Google Sheetsで開く', onclick: "exportSalaryToSheets()", primary: true }] : []),
+      ],
+      note: hasGoogle
+        ? 'Google連携済み：Sheetsに直接出力できます。'
+        : 'Google連携すると直接Sheetsに出力できます。',
+    },
+    {
+      num: 5,
+      icon: '📄',
+      title: '規程ドラフトを生成する',
+      desc: '等級規程・評価規程・賃金規程の3本をAIが自動生成',
+      status: 'todo',
+      actions: [
+        { label: 'AIで生成する →', onclick: "closeOutputModal();openRulesGenerator()", primary: true },
+      ],
+      note: '設計した内容（等級数・評語・昇降格基準・賞与方式）を埋め込んでClaudeが条文形式で生成します。',
+    },
+  ];
+
+  const stepsHTML = steps.map(step => `
+    <div style="display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--border)">
+      <!-- 番号 -->
+      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--accent);
+        color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">
+        ${step.num}
+      </div>
+      <!-- 内容 -->
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+          <span style="font-size:16px">${step.icon}</span>
+          <span style="font-size:13px;font-weight:600;color:var(--text-primary)">${step.title}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px">${step.desc}</div>
+        <div style="font-size:10px;color:var(--text-tertiary);background:var(--bg);border-radius:6px;
+          padding:6px 10px;margin-bottom:10px;line-height:1.6">${step.note}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${step.actions.map(a => `
+            <button onclick="${a.onclick}"
+              class="btn ${a.primary ? 'btn-primary' : 'btn-secondary'}"
+              style="font-size:11px;padding:6px 14px">
+              ${a.label}
+            </button>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="output-section" style="margin-top:24px">
+      <div class="output-section-title">
+        <div class="output-num" style="background:var(--accent);color:#fff">NEXT</div>
+        制度設計の進め方 — 推奨ステップ
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;line-height:1.7">
+        AI診断が完了しました。以下の順番で制度設計を進めてください。
+        設計調整が必要な場合は右側の<strong>「💬 設計調整チャット」</strong>でAIに相談できます。
+      </div>
+      ${stepsHTML}
+    </div>`;
 }
 
 /* ───────────────────────────────────
@@ -3881,6 +3974,36 @@ ${coursesInfo || '（未設定）'}
 }
 \`\`\`
 
+評価サイクルの変更（quarterly=四半期/half=半期/annual=年次）：
+\`\`\`json
+{
+  "type": "design_update",
+  "action": "update_eval_cycle",
+  "desc": "評価サイクルを半期（年2回）に変更します",
+  "eval_cycle": "half"
+}
+\`\`\`
+
+評語段階の変更（5段階/7段階）：
+\`\`\`json
+{
+  "type": "design_update",
+  "action": "update_rating_scale",
+  "desc": "評語を7段階（SS/S/A+/A/A-/B/C）に変更します",
+  "rating_scale": "7"
+}
+\`\`\`
+
+昇格観察期間の変更（1/2/3/3plus）：
+\`\`\`json
+{
+  "type": "design_update",
+  "action": "update_promo_period",
+  "desc": "昇格観察期間を2年に変更します",
+  "period": "2"
+}
+\`\`\`
+
 変更提案がない場合はJSONブロックを含めないこと。`;
 }
 
@@ -3892,9 +4015,15 @@ function _showActionBanner(action) {
     action.action === 'update_course_weight'
       ? `対象コース：${action.target_course} → 成果${action.seika}% ／ コンピテンシー${action.comp}% ／ 行動指針${action.conduct}%`
     : action.action === 'override_type9'
-      ? `推奨類型を「${action.type9_name}」に変更します（ポリシースコアは変更されません）`
+      ? `推奨類型を「${action.type9_name}」に変更します`
     : action.action === 'update_grade_count'
       ? `等級数を ${action.grade_count} 段階に変更します`
+    : action.action === 'update_eval_cycle'
+      ? `評価サイクルを「${{quarterly:'四半期',half:'半期',annual:'年次'}[action.eval_cycle]}」に変更します`
+    : action.action === 'update_rating_scale'
+      ? `評語を「${action.rating_scale}段階」に変更します`
+    : action.action === 'update_promo_period'
+      ? `昇格観察期間を「${{1:'1年',2:'2年',3:'3年','3plus':'3年以上'}[action.period]}」に変更します`
       : action.desc || '';
   document.getElementById('chat-action-banner').style.display = 'block';
 }
@@ -3920,7 +4049,6 @@ function applyDesignChange() {
   const action = _pendingChange;
 
   if (action.action === 'update_course_weight') {
-    // 対象コースを名前で探して更新
     const course = jobCourses.find(c => c.name === action.target_course
       || c.name.includes(action.target_course)
       || action.target_course.includes(c.name));
@@ -3931,7 +4059,6 @@ function applyDesignChange() {
         comp:    action.comp,
         conduct: action.conduct
       }));
-      // STEP2.5のUIも再描画
       renderJobCoursesUI();
       saveToStorage();
       showToast(`「${course.name}」のウエイトを更新しました`);
@@ -3941,14 +4068,11 @@ function applyDesignChange() {
   }
 
   if (action.action === 'update_grade_count') {
-    // 等級数は直接スコアを書き換え（calcGradeCountが参照するスコアを調整）
-    // gradeCountはスコアから計算されるので、近い値になるようscores.stageを調整
     const gc = Math.max(3, Math.min(6, parseInt(action.grade_count)));
-    // 等級数は複数スコアの合算なので、直接的な変更はメモとしてチャットに残す
     _appendMessage('assistant',
       `等級数の変更は現在ポリシースコアから自動算出されています。\n` +
-      `STEP2のスライダーを調整するか、STEP2.5の設計を変更することで${gc}段階に近づけることができます。\n` +
-      `目安：組織構造スコアを${gc <= 4 ? '低め' : '高め'}に設定してください。`);
+      `STEP2のスライダーを調整することで${gc}段階に近づけることができます。\n` +
+      `目安：組織構造スコアを${gc <= 4 ? '低め（1〜2）' : '高め（4〜5）'}に設定してください。`);
     dismissActionBanner();
     return;
   }
@@ -3962,21 +4086,74 @@ function applyDesignChange() {
       _type9OverrideIdx = foundIdx;
       showToast(`第1推奨類型を「${TYPE9_DETAIL[foundIdx].name}」に変更しました`, 'info');
     } else {
-      // 完全一致なし → 候補をチャットに提示
-      const candidates = TYPE9_DETAIL.map((t, i) => `${i+1}. ${t.name}`).join('、');
       _appendMessage('assistant',
         `「${targetName}」に完全一致する類型が見つかりませんでした。\n\n選択可能な類型：\n${TYPE9_DETAIL.map((t,i)=>`${i+1}. ${t.name}`).join('\n')}`);
       dismissActionBanner();
-      sendBtn && (sendBtn.disabled = false);
       return;
     }
+  }
+
+  // ── 評価サイクルの変更 ──
+  if (action.action === 'update_eval_cycle') {
+    const validCycles = ['quarterly', 'half', 'annual'];
+    if (validCycles.includes(action.eval_cycle)) {
+      const radio = document.querySelector(`input[name="eval-cycle"][value="${action.eval_cycle}"]`);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+        const label = {quarterly:'四半期', half:'半期', annual:'年次'}[action.eval_cycle];
+        showToast(`評価サイクルを「${label}」に変更しました`);
+      }
+    }
+    saveToStorage();
+  }
+
+  // ── 評語段階の変更 ──
+  if (action.action === 'update_rating_scale') {
+    const valid = ['5', '7'];
+    if (valid.includes(String(action.rating_scale))) {
+      const radio = document.querySelector(`input[name="rating-scale"][value="${action.rating_scale}"]`);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+        showToast(`評語段階を「${action.rating_scale}段階」に変更しました`);
+      }
+    }
+    saveToStorage();
+  }
+
+  // ── 昇格観察期間の変更 ──
+  if (action.action === 'update_promo_period') {
+    const valid = ['1', '2', '3', '3plus'];
+    if (valid.includes(String(action.period))) {
+      const radio = document.querySelector(`input[name="promotion-period"][value="${action.period}"]`);
+      if (radio) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change'));
+        const label = {1:'1年', 2:'2年', 3:'3年', '3plus':'3年以上'}[action.period];
+        showToast(`昇格観察期間を「${label}」に変更しました`);
+      }
+    }
+    saveToStorage();
   }
 
   // STEP3を再レンダリング
   renderResult();
   dismissActionBanner();
 
-  // チャットに確認メッセージ追加
+  // 変更箇所をハイライト
+  if (action.highlight_section) {
+    setTimeout(() => {
+      const el = document.getElementById(action.highlight_section);
+      if (el) {
+        el.style.transition = 'box-shadow .3s';
+        el.style.boxShadow = '0 0 0 3px var(--accent)';
+        setTimeout(() => el.style.boxShadow = '', 2000);
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 300);
+  }
+
   _appendMessage('assistant', `✅ 設計値を更新しました。STEP3の出力に反映されています。`);
   chatHistory.push({ role:'assistant', content:'✅ 設計値を更新しました。' });
   _saveChatHistory();
@@ -4195,22 +4372,59 @@ async function loadFromHP() {
   }
 
   try {
-    msgEl.textContent = 'AIが企業情報を解析しています...';
+    msgEl.textContent = '企業HPを取得しています...';
 
-    const prompt = `あなたは人事制度設計の専門コンサルタントです。
+    // Step1: Cloudflare Worker経由でHPのHTMLを取得
+    let hpText = '';
+    try {
+      const fetchRes = await fetch(
+        `${ANTHROPIC_PROXY}/fetch-hp?url=${encodeURIComponent(url)}`,
+        { method: 'GET' }
+      );
+      if (fetchRes.ok) {
+        const fetchData = await fetchRes.json();
+        if (fetchData.text && fetchData.text.length > 100) {
+          hpText = fetchData.text;
+          msgEl.textContent = 'HPの内容を取得しました。AIが解析しています...';
+        }
+      }
+    } catch(e) {
+      // HP取得失敗はスルー → ドメイン推測にフォールバック
+    }
+
+    // Step2: 取得したHTMLテキスト（またはURL）をClaudeで解析
+    const prompt = hpText
+      ? `あなたは人事制度設計の専門コンサルタントです。
+以下の企業ホームページのテキストを読んで、人事制度設計に必要な企業情報を抽出してください。
+
+URL: ${url}
+
+【HPテキスト（抜粋）】
+${hpText.slice(0, 4000)}
+
+以下のJSON形式のみで回答してください。余計な説明・マークダウンは不要です。
+{
+  "companyName": "会社名（正式名称）",
+  "industry": "業種（製造業/IT・ソフトウェア/小売・流通/金融・保険/医療・福祉/建設・不動産/サービス業/コンサルティング/飲食・ホスピタリティ/その他 から最も近いもの1つ）",
+  "empSize": "従業員数の規模（under30/30to99/100to299/300plus のいずれか。不明な場合は空文字）",
+  "bizDesc": "事業概要・主な職種を2〜3文で。HPの内容から具体的に記載。",
+  "mission": "経営理念・ミッション・ビジョン。HPに記載があればそのまま抜粋。なければ空文字。",
+  "values": "行動指針・バリュー・求める人材像。HPに記載があればそのまま。なければ空文字。",
+  "phase": "企業フェーズの推定（startup/growth/stable-growth/mature/reform のいずれか）",
+  "jobTypes": ["職種タグの配列。engineer/sales/cs/marketing/design/hr/finance/ops/management/research から該当するもの"],
+  "confidence": "high",
+  "note": "HPの実際の内容から抽出した情報です。"
+}`
+      : `あなたは人事制度設計の専門コンサルタントです。
 以下の企業URLをもとに、人事制度設計に必要な企業情報を推定してください。
 
 URL: ${url}
 
 URLのドメイン名・パス構造・業界特性から企業情報を推定して回答してください。
-例：
-- "baseup.co.jp" → 人事・HRテック系スタートアップと推定
-- "toyota.co.jp" → 自動車製造業の大企業と推定
-- "softbank.co.jp" → 通信・IT企業と推定
 
 以下のJSON形式のみで回答してください。余計な説明・マークダウンは不要です。
 {
-  "companyName": "会社名（URLのドメインから推定。正式名称が不明な場合はドメイン名ベースで）",
+  "companyName": "会社名（URLのドメインから推定）",
   "industry": "業種（製造業/IT・ソフトウェア/小売・流通/金融・保険/医療・福祉/建設・不動産/サービス業/コンサルティング/飲食・ホスピタリティ/その他 から最も近いもの1つ）",
   "empSize": "従業員数の規模（under30/30to99/100to299/300plus のいずれか。不明な場合は空文字）",
   "bizDesc": "事業概要・主な職種を2〜3文で。URLから推定できる範囲で記載。",
@@ -4219,7 +4433,7 @@ URLのドメイン名・パス構造・業界特性から企業情報を推定�
   "phase": "企業フェーズの推定（startup/growth/stable-growth/mature/reform のいずれか）",
   "jobTypes": ["職種タグの配列。engineer/sales/cs/marketing/design/hr/finance/ops/management/research から該当するもの"],
   "confidence": "low",
-  "note": "URLから推定した情報です。実際のHP内容と異なる場合は手動で修正してください。"
+  "note": "HPの取得ができなかったためURLから推定した情報です。実際のHP内容と異なる場合は手動で修正してください。"
 }`;
 
     let response;
@@ -5819,6 +6033,66 @@ async function exportEvalToSheets() {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ values: mboRows }),
+  });
+
+  showToast('✅ Google Sheetsに出力しました');
+  window.open(sheetUrl, '_blank');
+}
+
+/* ── Google Sheets：給与テーブルを出力 ── */
+async function exportSalaryToSheets() {
+  const token = _getGoogleToken();
+  if (!token) { showToast('Google連携が必要です', 'warn'); openGoogleModal(); return; }
+
+  const company  = document.getElementById('company-name')?.value.trim() || 'project';
+  const safeName = company.replace(/[\\/:*?"<>|]/g, '_').slice(0, 20);
+  const datePart = new Date().toLocaleDateString('ja-JP').replace(/\//g, '-');
+  const title    = `${safeName}_給与テーブル_${datePart}`;
+
+  showToast('Google Sheetsを作成しています...');
+
+  const createRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ properties: { title } }),
+  });
+
+  if (!createRes.ok) {
+    if (createRes.status === 401) { localStorage.removeItem(GOOGLE_TOKEN_KEY); showToast('Googleの認証期限が切れました。再連携してください', 'warn'); openGoogleModal(); }
+    else showToast('Sheets作成に失敗しました', 'warn');
+    return;
+  }
+
+  const sheet   = await createRes.json();
+  const sheetId = sheet.spreadsheetId;
+  const sheetUrl= `https://docs.google.com/spreadsheets/d/${sheetId}`;
+
+  // 給与テーブルのデータを構築
+  const gc = Math.min(parseInt(document.getElementById('grade-count-display')?.textContent) || 6, 6);
+  const gradeNames = ['G1 育成段階','G2 一人前','G3 チーフ','G4 課長','G5 部長','G6 役員'].slice(0, gc);
+  const BASE_G1 = 220000;
+  const STEPS   = 20;
+  const ratios  = [1.00, 1.18, 1.40, 1.70, 2.10, 2.65].slice(0, gc);
+  const bases   = ratios.map(r => Math.round(BASE_G1 * r / 1000) * 1000);
+  const pitches = bases.map(b => Math.max(Math.round(b * 0.025 / STEPS / 100) * 100, 500));
+
+  const rows = [
+    [`給与テーブル — ${company}`],
+    ['', ...gradeNames],
+    ['ピッチ（円）', ...pitches],
+    ...Array.from({length: STEPS}, (_, si) => {
+      const s = STEPS - si;
+      return [`Step ${s}`, ...bases.map((b, i) => b + (s-1) * pitches[i])];
+    }),
+    [],
+    ['最低年収', ...bases.map(b => b * 12)],
+    ['最高年収', ...bases.map((b, i) => (b + (STEPS-1) * pitches[i]) * 12)],
+  ];
+
+  await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/A1:append?valueInputOption=USER_ENTERED`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ values: rows }),
   });
 
   showToast('✅ Google Sheetsに出力しました');
