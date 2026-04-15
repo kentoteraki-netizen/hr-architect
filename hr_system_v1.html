@@ -1502,8 +1502,7 @@ function _claudeHeaders() {
   const key = _getApiKey();
   const headers = {
     'Content-Type': 'application/json',
-    'anthropic-dangerous-direct-browser-calls': 'true',
-    'anthropic-beta': 'web-search-2025-03-05',
+    'anthropic-version': '2023-06-01',
   };
   if (key) headers['x-api-key'] = key;
   return headers;
@@ -1586,6 +1585,7 @@ function _refreshHeaderBtn() {
 ═══════════════════════════════════════════════════ */
 
 /** 使用するClaudeモデル（全APIコールで共通参照） */
+const ANTHROPIC_PROXY = 'https://hr-architect-proxy.kento-teraki.workers.dev';
 const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
 
 /** saveToStorage の debounce 待機時間 (ms) */
@@ -3745,7 +3745,7 @@ async function sendChatMessage() {
     }
 
     const systemPrompt = _buildSystemPrompt();
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch(ANTHROPIC_PROXY, {
       method: 'POST',
       headers: _claudeHeaders(),
       body: JSON.stringify({
@@ -4197,42 +4197,39 @@ async function loadFromHP() {
   try {
     msgEl.textContent = 'AIが企業情報を解析しています...';
 
-    const prompt = `以下のURLの企業ホームページを参照して、人事制度設計に必要な企業情報を抽出してください。
+    const prompt = `あなたは人事制度設計の専門コンサルタントです。
+以下の企業URLをもとに、人事制度設計に必要な企業情報を推定してください。
 
 URL: ${url}
 
-あなたはこのURLにアクセスし、ページの内容から情報を読み取って回答してください。
-URLにアクセスできない場合は、URLのドメイン名や構造から推測できる範囲で回答し、confidenceをlowとしてください。
+URLのドメイン名・パス構造・業界特性から企業情報を推定して回答してください。
+例：
+- "baseup.co.jp" → 人事・HRテック系スタートアップと推定
+- "toyota.co.jp" → 自動車製造業の大企業と推定
+- "softbank.co.jp" → 通信・IT企業と推定
 
 以下のJSON形式のみで回答してください。余計な説明・マークダウンは不要です。
 {
-  "companyName": "会社名（正式名称）",
+  "companyName": "会社名（URLのドメインから推定。正式名称が不明な場合はドメイン名ベースで）",
   "industry": "業種（製造業/IT・ソフトウェア/小売・流通/金融・保険/医療・福祉/建設・不動産/サービス業/コンサルティング/飲食・ホスピタリティ/その他 から最も近いもの1つ）",
   "empSize": "従業員数の規模（under30/30to99/100to299/300plus のいずれか。不明な場合は空文字）",
-  "bizDesc": "事業概要・主な職種を2〜3文で。どんな事業をしていて、どんな職種の人が働いているかを具体的に。",
-  "mission": "経営理念・ミッション・ビジョン。HPに記載があればそのまま。なければ空文字。",
-  "values": "行動指針・バリュー・求める人材像。HPに記載があればそのまま。なければ空文字。",
+  "bizDesc": "事業概要・主な職種を2〜3文で。URLから推定できる範囲で記載。",
+  "mission": "経営理念・ミッション・ビジョン。推定できない場合は空文字。",
+  "values": "行動指針・バリュー。推定できない場合は空文字。",
   "phase": "企業フェーズの推定（startup/growth/stable-growth/mature/reform のいずれか）",
   "jobTypes": ["職種タグの配列。engineer/sales/cs/marketing/design/hr/finance/ops/management/research から該当するもの"],
-  "confidence": "情報の充実度（high/medium/low）",
-  "note": "コンサルタントへの補足メモ（例：採用ページが充実、IR情報あり、など。なければ空文字）"
+  "confidence": "low",
+  "note": "URLから推定した情報です。実際のHP内容と異なる場合は手動で修正してください。"
 }`;
 
     let response;
     try {
-      response = await fetch('https://api.anthropic.com/v1/messages', {
+      response = await fetch(ANTHROPIC_PROXY, {
         method: 'POST',
         headers: _claudeHeaders(),
         body: JSON.stringify({
           model: CLAUDE_MODEL,
           max_tokens: 1500,
-          tools: [
-            {
-              type: 'web_search_20250305',
-              name: 'web_search',
-              max_uses: 3,
-            }
-          ],
           messages: [{ role: 'user', content: prompt }]
         })
       });
@@ -5228,7 +5225,7 @@ ${designInfo}
     for (const type of selectedTypes) {
       msgEl.textContent = `${type === 'grade' ? '等級規程' : type === 'eval' ? '評価規程' : '賃金規程'}を生成中...`;
 
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      const res = await fetch(ANTHROPIC_PROXY, {
         method: 'POST',
         headers: _claudeHeaders(),
         body: JSON.stringify({
