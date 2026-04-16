@@ -3,1413 +3,1282 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>給与テーブル設計システム — HR Architect</title>
+<title>給与テーブル設計 — HR Architect</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #F7F6F2; --surface: #FFFFFF; --border: #E2DED6;
-  --text-primary: #1A1916; --text-secondary: #6B6860; --text-tertiary: #9C9A94;
-  --accent: #2B4C7E; --accent-light: #EBF0F8; --accent-mid: #5B7FBE;
-  --warn: #8B4513; --warn-bg: #FDF5EE;
-  --success: #2D6A4F; --success-bg: #EDF7F2;
-  --danger: #A32D2D; --danger-bg: #FCEBEB;
-  --mono: 'JetBrains Mono', monospace;
+  --bg:#F7F6F2; --surface:#fff; --border:#E2DED6;
+  --text:#1A1916; --sub:#6B6860; --ter:#9C9A94;
+  --accent:#2B4C7E; --accent-l:#EBF0F8; --accent-m:#5B7FBE;
+  --ok:#2D6A4F; --ok-bg:#EDF7F2; --warn:#8B4513; --warn-bg:#FDF5EE;
+  --err:#A32D2D; --err-bg:#FCEBEB; --mono:'JetBrains Mono',monospace;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text-primary); font-size: 13px; line-height: 1.6; }
-
-/* Header */
-.header { background: var(--accent); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-.header-logo { font-family: 'DM Serif Display', serif; font-size: 16px; color: #fff; }
-.header-sub { font-size: 11px; color: rgba(255,255,255,.6); margin-left: 8px; }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.badge { font-size: 10px; background: rgba(255,255,255,.15); color: #fff; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,.3); }
-
-/* Layout */
-.layout { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 52px); }
-.sidebar { background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.main-area { overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
-
-/* パターンタブ */
-.pattern-tabs { display: flex; gap: 6px; margin-bottom: 4px; }
-.pattern-tab { flex: 1; padding: 8px 4px; border: 2px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; font-size: 11px; font-family: inherit; text-align: center; transition: all .15s; }
-.pattern-tab.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 600; }
-
-/* セクションタブ */
-.section-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); padding-bottom: 0; }
-.section-tab { padding: 8px 16px; border: none; background: none; cursor: pointer; font-size: 12px; font-family: inherit; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .15s; white-space: nowrap; }
-.section-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-.section-panel { display: none; }
-.section-panel.active { display: block; }
-
-/* カード */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.card-title { font-size: 11px; font-weight: 700; color: var(--text-tertiary); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
-
-/* パラメータ */
-.param-group { margin-bottom: 12px; }
-.param-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; display: block; }
-.param-input { width: 100%; font-size: 12px; font-family: var(--mono); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--bg); color: var(--text-primary); }
-.param-input:focus { outline: none; border-color: var(--accent-mid); }
-.param-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.param-row .param-label { margin-bottom: 0; width: 80px; flex-shrink: 0; font-size: 11px; }
-.param-row .param-input { flex: 1; }
-
-/* 実行ボタン */
-.btn-exec { width: 100%; padding: 10px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity .15s; }
-.btn-exec:hover { opacity: .88; }
-.btn-sm { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 11px; font-family: inherit; cursor: pointer; color: var(--text-secondary); transition: all .15s; }
-.btn-sm:hover { border-color: var(--accent); color: var(--accent); }
-.btn-sm.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-/* テーブル */
-.salary-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--mono); }
-.salary-table th { background: var(--accent); color: #fff; padding: 6px 8px; text-align: center; font-size: 10px; font-family: 'Noto Sans JP', sans-serif; position: sticky; top: 0; }
-.salary-table td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--border); }
-.salary-table tr:hover td { background: var(--accent-light); }
-.step-label { text-align: center !important; font-weight: 600; color: var(--text-secondary); font-family: 'Noto Sans JP', sans-serif; }
-.zone-normal td { background: #fff; }
-.zone-temp td { background: #f0f0f0; color: #999; }
-.zone-temp .step-label { color: #bbb; }
-.zone-header td { background: var(--bg); font-weight: 600; font-family: 'Noto Sans JP', sans-serif; color: var(--text-secondary); font-size: 10px; }
-
-/* 年収レンジバー */
-.range-chart { position: relative; padding: 20px 120px 20px 80px; }
-.range-axis { position: absolute; left: 0; top: 0; bottom: 0; width: 80px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0; }
-.range-axis-label { font-size: 10px; color: var(--text-tertiary); text-align: right; padding-right: 8px; }
-.range-bars { display: flex; gap: 12px; align-items: flex-end; height: 360px; position: relative; }
-.range-bar-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; }
-.range-bar-label { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600; }
-.range-bar-track { position: relative; width: 40px; display: flex; flex-direction: column; align-items: center; }
-.range-bar-base { width: 40px; border-radius: 4px 4px 0 0; position: relative; }
-.range-bar-bonus { width: 40px; border-radius: 0; opacity: .55; }
-.range-bar-total-top { width: 40px; border-radius: 4px 4px 0 0; opacity: .3; }
-.range-val { font-size: 9px; color: var(--text-tertiary); margin-top: 4px; text-align: center; }
-
-/* 昇降給マトリクス */
-.matrix-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.matrix-table th { background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; text-align: center; font-size: 11px; }
-.matrix-table td { border: 1px solid var(--border); padding: 5px 8px; text-align: center; font-family: var(--mono); font-size: 12px; cursor: pointer; }
-.matrix-table td:hover { background: var(--accent-light); }
-.matrix-cell-pos { color: var(--success); font-weight: 600; }
-.matrix-cell-zero { color: var(--text-tertiary); }
-.matrix-cell-neg { color: var(--danger); font-weight: 600; }
-.pitch-row td { background: var(--accent-light); font-weight: 600; color: var(--accent); font-family: var(--mono); }
-
-/* 賞与テーブル */
-.bonus-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-.bonus-table th { background: var(--bg); border: 1px solid var(--border); padding: 6px 10px; font-size: 10px; text-align: center; }
-.bonus-table td { border: 1px solid var(--border); padding: 5px 8px; text-align: right; font-family: var(--mono); font-size: 11px; }
-.bonus-table .eval-label { text-align: left; font-family: 'Noto Sans JP', sans-serif; font-weight: 600; color: var(--text-primary); }
-.bonus-coef { color: var(--text-tertiary); font-size: 10px; }
-.bonus-high { background: #fff8f0; }
-.bonus-low { background: #f8f0f8; }
-
-/* 整合性チェック */
-.check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 12px; }
-.check-ok { background: var(--success-bg); }
-.check-warn { background: var(--warn-bg); }
-.check-err { background: var(--danger-bg); }
-.check-icon { font-size: 16px; flex-shrink: 0; }
-.check-text { line-height: 1.6; }
-
-/* 比較パネル */
-.compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.compare-card { border: 2px solid var(--border); border-radius: 10px; padding: 12px; }
-.compare-card.active-pattern { border-color: var(--accent); }
-.compare-card-title { font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--accent); }
-.compare-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid var(--border); }
-
-/* トースト */
-.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1A1916; color: #fff; padding: 10px 24px; border-radius: 24px; font-size: 12px; z-index: 9999; opacity: 0; transition: opacity .3s; pointer-events: none; }
-.toast.show { opacity: 1; }
-
-/* メモ */
-textarea.memo { width: 100%; font-size: 11px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-family: 'Noto Sans JP', sans-serif; background: var(--bg); resize: vertical; min-height: 60px; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.6}
+.hdr{background:var(--accent);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-logo{font-family:'DM Serif Display',serif;font-size:16px;color:#fff}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.6);margin-left:8px}
+.badge{font-size:10px;background:rgba(255,255,255,.15);color:#fff;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.3)}
+.layout{display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 52px)}
+.sb{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.main{overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.card-t{font-size:10px;font-weight:700;color:var(--ter);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.pg{display:flex;gap:4px;margin-bottom:4px}
+.pg-tab{flex:1;padding:7px 4px;border:2px solid var(--border);border-radius:8px;background:var(--bg);cursor:pointer;font-size:11px;font-family:inherit;text-align:center;transition:all .15s}
+.pg-tab.active{border-color:var(--accent);background:var(--accent-l);color:var(--accent);font-weight:600}
+.sec-tabs{display:flex;gap:3px;border-bottom:2px solid var(--border);overflow-x:auto}
+.sec-tab{padding:7px 12px;border:none;background:none;cursor:pointer;font-size:11px;font-family:inherit;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap}
+.sec-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.sec{display:none}.sec.active{display:block}
+.lbl{font-size:11px;color:var(--sub);margin-bottom:3px;display:block}
+.inp{width:100%;font-size:12px;font-family:inherit;border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--bg);color:var(--text)}
+.inp:focus{outline:none;border-color:var(--accent-m)}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.row .lbl{margin-bottom:0;width:70px;flex-shrink:0}
+.row .inp{flex:1}
+.btn-exec{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.btn-exec:hover{opacity:.88}
+.btn{padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font-size:11px;font-family:inherit;cursor:pointer;color:var(--sub);transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.p:hover{opacity:.88}
+.btn.g{border-color:#34A853;color:#34A853}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{background:var(--accent);color:#fff;padding:6px 8px;text-align:center;font-size:10px;position:sticky;top:0}
+.tbl td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--border)}
+.tbl tr:hover td{background:var(--accent-l)}
+.tbl .sl{text-align:center!important;font-weight:600;color:var(--sub);font-family:inherit}
+.zone-n td{background:#fff}
+.zone-t td{background:#f0f0f0;color:#aaa}
+.zone-h td{background:var(--bg);font-size:10px;text-align:center!important;color:var(--sub)}
+.mtbl th{background:var(--bg);border:1px solid var(--border);padding:6px 8px;text-align:center;font-size:11px}
+.mtbl td{border:1px solid var(--border);padding:5px 8px;text-align:center;font-family:var(--mono);cursor:pointer}
+.mtbl td:hover{background:var(--accent-l)}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--err);font-weight:600}.zer{color:var(--ter)}
+.pitch-r td{background:var(--accent-l);font-weight:600;color:var(--accent);font-family:var(--mono)}
+.btbl th{background:var(--bg);border:1px solid var(--border);padding:5px 8px;font-size:10px;text-align:center}
+.btbl td{border:1px solid var(--border);padding:4px 8px;text-align:right;font-family:var(--mono);font-size:11px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:8px;margin-bottom:7px;font-size:12px}
+.chk-ok{background:var(--ok-bg)}.chk-warn{background:var(--warn-bg)}.chk-err{background:var(--err-bg)}
+.comp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.comp-c{border:2px solid var(--border);border-radius:10px;padding:11px}
+.comp-c.cur{border-color:var(--accent)}
+.comp-r{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid var(--border)}
+.course-tab{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.c-tab{padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:var(--bg);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s}
+.c-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.range-bar{display:flex;gap:8px;align-items:flex-end;overflow-x:auto;padding:10px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1916;color:#fff;padding:9px 22px;border-radius:22px;font-size:12px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+select.inp{cursor:pointer}
+textarea.inp{resize:vertical;min-height:50px;font-size:11px}
+.mono{font-family:var(--mono)}
 </style>
 </head>
 <body>
 
-<div class="header">
-  <div style="display:flex;align-items:center;gap:12px">
-    <a href="index.html" style="color:rgba(255,255,255,.6);font-size:11px;text-decoration:none">← HR Architect</a>
-    <span class="header-logo">給与テーブル設計</span>
-    <span class="header-sub">Salary Designer</span>
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="index.html" style="color:rgba(255,255,255,.6);font-size:11px;text-decoration:none">← 戻る</a>
+    <span class="hdr-logo">給与テーブル設計</span>
+    <span class="hdr-sub">Salary Designer v2</span>
   </div>
-  <div class="header-right">
+  <div style="display:flex;gap:8px;align-items:center">
     <span class="badge" id="company-badge">会社名未設定</span>
     <span class="badge" id="pattern-badge">パターンA</span>
+    <button class="btn g" onclick="exportToSheets()" style="font-size:11px">📊 Sheets出力</button>
   </div>
 </div>
 
 <div class="layout">
+<!-- ===== サイドバー ===== -->
+<div class="sb">
 
-  <!-- ===== 左サイドバー：パラメータ入力 ===== -->
-  <div class="sidebar">
-
-    <!-- パターン選択 -->
-    <div>
-      <div class="card-title">設計パターン（最大3件保存）</div>
-      <div class="pattern-tabs">
-        <button class="pattern-tab active" id="ptab-A" onclick="switchPattern('A')">A</button>
-        <button class="pattern-tab" id="ptab-B" onclick="switchPattern('B')">B</button>
-        <button class="pattern-tab" id="ptab-C" onclick="switchPattern('C')">C</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button class="btn-sm" onclick="saveCurrentPattern()" style="flex:1">💾 保存</button>
-        <button class="btn-sm" onclick="showCompare()" style="flex:1">📊 比較</button>
-      </div>
+  <!-- パターン -->
+  <div>
+    <div class="card-t">設計パターン</div>
+    <div class="pg">
+      <button class="pg-tab active" id="ptab-A" onclick="switchPattern('A')">A</button>
+      <button class="pg-tab" id="ptab-B" onclick="switchPattern('B')">B</button>
+      <button class="pg-tab" id="ptab-C" onclick="switchPattern('C')">C</button>
     </div>
-
-    <!-- 基本パラメータ -->
-    <div class="card">
-      <div class="card-title">基本設計パラメータ</div>
-
-      <div class="param-group">
-        <label class="param-label">等級数</label>
-        <select class="param-input" id="p-grade-count" onchange="buildRatioInputs()">
-          <option value="4">4等級</option>
-          <option value="5">5等級</option>
-          <option value="6" selected>6等級</option>
-        </select>
-      </div>
-
-      <div class="param-group">
-        <label class="param-label">G1初任給（月額）</label>
-        <div style="display:flex;gap:4px">
-          <input type="number" class="param-input" id="p-g1-base" value="220000" step="1000" style="flex:1">
-          <button class="btn-sm" onclick="setPreset(210000)">210k</button>
-          <button class="btn-sm" onclick="setPreset(220000)">220k</button>
-          <button class="btn-sm" onclick="setPreset(230000)">230k</button>
-        </div>
-      </div>
-
-      <div class="param-group">
-        <label class="param-label">標準昇給率（A評価時 %）</label>
-        <input type="number" class="param-input" id="p-std-rate" value="2.5" step="0.1" min="1" max="5">
-      </div>
-
-      <div class="param-group">
-        <label class="param-label">通常ステップ数（推奨15）</label>
-        <input type="number" class="param-input" id="p-steps" value="15" step="1" min="10" max="20">
-      </div>
-
-      <div class="param-group">
-        <label class="param-label">臨時ゾーン追加ステップ数（制度移行・中途用）</label>
-        <input type="number" class="param-input" id="p-temp-steps" value="5" step="1" min="0" max="10">
-      </div>
-
-      <div class="param-group">
-        <label class="param-label">昇格昇給率（%）※0%以上</label>
-        <input type="number" class="param-input" id="p-promo-rate" value="3.0" step="0.5" min="0" max="15">
-        <div style="font-size:10px;color:var(--text-tertiary);margin-top:3px">
-          0%設定可（例：G1-Step15=228,000→G2-Step1=230,000）
-        </div>
-      </div>
+    <div style="display:flex;gap:5px;margin-top:5px">
+      <button class="btn" onclick="savePattern()" style="flex:1">💾 保存</button>
+      <button class="btn" onclick="switchSection('compare',null)" style="flex:1">📊 比較</button>
     </div>
-
-    <!-- 等級間倍率 -->
-    <div class="card">
-      <div class="card-title">等級間倍率（G1=1.00基準）</div>
-      <div id="ratio-inputs"></div>
-    </div>
-
-    <!-- 年収レンジ逆算入力 -->
-    <div class="card">
-      <div class="card-title">年収レンジ入力（逆算設計）</div>
-      <div style="font-size:10px;color:var(--text-tertiary);margin-bottom:8px;line-height:1.6">
-        等級ごとに想定年収を入力すると基本給テーブルを逆算します。<br>
-        <strong>基本給のみ年収を優先</strong>して計算します。
-      </div>
-      <div id="range-inputs"></div>
-      <button class="btn-sm primary" onclick="calcFromRange()" style="width:100%;margin-top:8px">
-        年収から逆算する
-      </button>
-    </div>
-
-    <!-- 会社業績係数 -->
-    <div class="card">
-      <div class="card-title">会社業績係数（賞与テーブル連動）</div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <input type="range" id="p-biz-coef" min="0.5" max="1.5" step="0.05" value="1.0"
-          oninput="document.getElementById('biz-coef-val').textContent=this.value;renderAll()"
-          style="flex:1">
-        <span id="biz-coef-val" style="font-family:var(--mono);font-weight:600;color:var(--accent);width:36px">1.00</span>
-      </div>
-      <div style="font-size:10px;color:var(--text-tertiary);margin-top:4px">
-        0.5（不振）〜 1.0（標準）〜 1.5（好調）
-      </div>
-    </div>
-
-    <!-- メモ -->
-    <div class="card">
-      <div class="card-title">設計根拠メモ</div>
-      <textarea class="memo" id="design-memo" placeholder="設計根拠・調整内容をメモしてください..."></textarea>
-    </div>
-
-    <!-- 実行ボタン -->
-    <button class="btn-exec" onclick="executeRecalc()">
-      ▶ 実行（テーブルに反映）
-    </button>
-
-    <!-- メインシステムに保存 -->
-    <button class="btn-sm" onclick="saveToMain()" style="width:100%;padding:8px">
-      💾 メインシステムに保存して戻る
-    </button>
-
   </div>
 
-  <!-- ===== メインエリア：タブ切り替え ===== -->
-  <div class="main-area">
-
-    <!-- 設計情報バナー -->
-    <div class="card" style="padding:10px 16px;background:var(--accent-light);border-color:var(--accent-mid)">
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <div id="design-info" style="font-size:12px;color:var(--accent);flex:1"></div>
-        <div style="font-size:11px;color:var(--text-tertiary)" id="last-saved-at"></div>
+  <!-- 基本パラメータ -->
+  <div class="card">
+    <div class="card-t">基本パラメータ</div>
+    <div style="margin-bottom:7px">
+      <label class="lbl">等級数</label>
+      <select class="inp" id="p-gc" onchange="buildInputs()">
+        <option value="4">4等級</option>
+        <option value="5">5等級</option>
+        <option value="6" selected>6等級</option>
+      </select>
+    </div>
+    <div style="margin-bottom:7px">
+      <label class="lbl">G1 Step1初任給（月額）</label>
+      <div style="display:flex;gap:3px">
+        <input type="number" class="inp mono" id="p-g1" value="200000" step="1000" style="flex:1" oninput="updatePreviews()">
+        <button class="btn" onclick="setG1(200000)" style="padding:4px 7px">200</button>
+        <button class="btn" onclick="setG1(220000)" style="padding:4px 7px">220</button>
+        <button class="btn" onclick="setG1(250000)" style="padding:4px 7px">250</button>
       </div>
     </div>
-
-    <!-- セクションタブ -->
+    <div style="margin-bottom:7px">
+      <label class="lbl">標準昇給率（A評価 %）</label>
+      <input type="number" class="inp" id="p-rate" value="2.5" step="0.1" min="1" max="5">
+    </div>
+    <div style="margin-bottom:7px">
+      <label class="lbl">通常ステップ数</label>
+      <input type="number" class="inp" id="p-steps" value="15" step="1" min="10" max="20">
+    </div>
+    <div style="margin-bottom:7px">
+      <label class="lbl">臨時ステップ数（制度移行用）</label>
+      <input type="number" class="inp" id="p-temp" value="5" step="1" min="0" max="10">
+    </div>
     <div>
-      <div class="section-tabs">
-        <button class="section-tab active" onclick="switchSection('table', this)">① 基本給テーブル</button>
-        <button class="section-tab" onclick="switchSection('range', this)">② 年収レンジ</button>
-        <button class="section-tab" onclick="switchSection('matrix', this)">③ 昇降給マトリクス</button>
-        <button class="section-tab" onclick="switchSection('bonus', this)">④ 賞与テーブル</button>
-        <button class="section-tab" onclick="switchSection('check', this)">⑤ 整合性チェック</button>
-        <button class="section-tab" onclick="switchSection('compare', this)">📊 パターン比較</button>
-        <button class="section-tab" onclick="switchSection('sim', this)">💰 人件費シミュレーション</button>
-      </div>
+      <label class="lbl">昇格昇給率（% / 0%以上）</label>
+      <input type="number" class="inp" id="p-promo" value="0" step="0.5" min="0" max="15">
     </div>
-
-    <!-- ① 基本給テーブル -->
-    <div class="section-panel active" id="panel-table">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div class="card-title" style="margin-bottom:0">基本給テーブル（Step1〜15：通常運用 / Step16〜：臨時ゾーン）</div>
-          <div style="font-size:10px;color:var(--text-tertiary)">
-            <span style="background:#fff;border:1px solid var(--border);padding:2px 8px;border-radius:4px">■ 通常</span>
-            <span style="background:#f0f0f0;border:1px solid #ccc;padding:2px 8px;border-radius:4px;margin-left:4px;color:#999">■ 臨時</span>
-          </div>
-        </div>
-        <div style="overflow-x:auto">
-          <table class="salary-table" id="salary-table-el"></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ② 年収レンジ -->
-    <div class="section-panel" id="panel-range">
-      <div class="card">
-        <div class="card-title">等級別 想定年収レンジ</div>
-        <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
-          <label style="font-size:11px;display:flex;align-items:center;gap:6px">
-            <input type="checkbox" id="show-bonus-range" checked onchange="renderRangeBars()">
-            賞与込み年収を表示
-          </label>
-          <div style="display:flex;gap:8px;font-size:10px;align-items:center">
-            <span style="display:inline-block;width:14px;height:14px;background:var(--accent);border-radius:2px"></span>基本給年収
-            <span style="display:inline-block;width:14px;height:14px;background:var(--accent);opacity:.4;border-radius:2px;margin-left:4px"></span>賞与込み上乗せ
-          </div>
-        </div>
-        <div id="range-chart-area"></div>
-      </div>
-    </div>
-
-    <!-- ③ 昇降給マトリクス -->
-    <div class="section-panel" id="panel-matrix">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div>
-            <div class="card-title" style="margin-bottom:2px">昇降給マトリクス（書籍モデル）</div>
-            <div style="font-size:10px;color:var(--text-tertiary)">
-              評価がわかったら「変動ステップ数 × ピッチ円」が昇降給額。セルをクリックして直接編集できます。
-            </div>
-          </div>
-          <button class="btn-sm" onclick="resetMatrix()">書籍値にリセット</button>
-        </div>
-        <div style="overflow-x:auto">
-          <table class="matrix-table" id="matrix-table-el"></table>
-        </div>
-        <div style="margin-top:10px;padding:10px 12px;background:var(--accent-light);border-radius:8px;font-size:11px;color:var(--accent)">
-          <strong>昇降給マトリクスの読み方：</strong>
-          G3の社員がS評価 → +5ステップ × ピッチ3,000円 = <strong>+15,000円昇給</strong><br>
-          下位等級は低評価でも減給幅が小さく、上位等級は責任の重さを反映して変動幅が大きい設計です。
-        </div>
-      </div>
-    </div>
-
-    <!-- ④ 賞与テーブル -->
-    <div class="section-panel" id="panel-bonus">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div>
-            <div class="card-title" style="margin-bottom:2px">等級別賞与テーブル（評価×業績係数）</div>
-            <div style="font-size:10px;color:var(--text-tertiary)">
-              書籍モデル：等級別賞与額 × 個人評価係数 × 会社業績係数。下位等級は変動幅小、上位等級は変動幅大。
-            </div>
-          </div>
-          <button class="btn-sm" onclick="resetBonus()">書籍値にリセット</button>
-        </div>
-
-        <!-- 標準賞与額（等級別）の設定 -->
-        <div style="margin-bottom:14px;padding:10px 12px;background:var(--bg);border-radius:8px">
-          <div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">等級別 標準賞与額（A評価・業績係数1.0時）</div>
-          <div id="bonus-std-inputs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-        </div>
-
-        <div style="overflow-x:auto">
-          <table class="bonus-table" id="bonus-table-el"></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ⑤ 整合性チェック -->
-    <div class="section-panel" id="panel-check">
-      <div class="card">
-        <div class="card-title">整合性チェック — 設計の妥当性確認</div>
-        <div id="check-results"></div>
-        <div id="check-summary" style="margin-top:12px;padding:10px 14px;background:var(--bg);border-radius:8px;font-size:12px;font-weight:500"></div>
-      </div>
-    </div>
-
-    <!-- パターン比較 -->
-    <div class="section-panel" id="panel-compare">
-      <div class="card">
-        <div class="card-title">設計パターン比較（A / B / C）</div>
-        <div class="compare-grid" id="compare-grid"></div>
-      </div>
-    </div>
-
-    <!-- 人件費シミュレーション -->
-    <div class="section-panel" id="panel-sim">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-          <div>
-            <div class="card-title" style="margin-bottom:2px">人件費シミュレーション</div>
-            <div style="font-size:11px;color:var(--text-tertiary)">
-              社員データを入力して、現行 vs パターンA/B/Cの給与・人件費を比較します
-            </div>
-          </div>
-          <div style="display:flex;gap:6px">
-            <button class="btn-sm" onclick="addSimRow()">＋ 社員追加</button>
-            <button class="btn-sm primary" onclick="runSim()">▶ 試算実行</button>
-            <button class="btn-sm" onclick="clearSim()">🗑 クリア</button>
-          </div>
-        </div>
-
-        <!-- 入力テーブル -->
-        <div style="overflow-x:auto;margin-bottom:16px">
-          <table style="width:100%;border-collapse:collapse;font-size:12px" id="sim-input-table">
-            <thead>
-              <tr style="background:var(--bg)">
-                <th style="padding:7px 10px;border:1px solid var(--border);text-align:left;width:120px">氏名</th>
-                <th style="padding:7px 10px;border:1px solid var(--border);text-align:center;width:80px">現在等級</th>
-                <th style="padding:7px 10px;border:1px solid var(--border);text-align:center;width:80px">現在Step</th>
-                <th style="padding:7px 10px;border:1px solid var(--border);text-align:right;width:120px">現在基本給（月）</th>
-                <th style="padding:7px 10px;border:1px solid var(--border);text-align:center;width:40px"></th>
-              </tr>
-            </thead>
-            <tbody id="sim-input-body"></tbody>
-          </table>
-        </div>
-
-        <!-- 試算結果 -->
-        <div id="sim-result" style="display:none">
-          <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid var(--border)">
-            試算結果（月額基本給ベース）
-          </div>
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;font-size:11px" id="sim-result-table"></table>
-          </div>
-
-          <!-- 合計サマリー -->
-          <div id="sim-summary" style="margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>
-
-          <!-- 差額チャート -->
-          <div id="sim-chart" style="margin-top:16px"></div>
-        </div>
-      </div>
-    </div>
-
   </div>
+
+  <!-- 等級間倍率 -->
+  <div class="card">
+    <div class="card-t">等級間倍率（G1=1.00）</div>
+    <div style="font-size:10px;color:var(--ter);margin-bottom:7px">倍率×G1初任給=各等級Step1</div>
+    <div id="ratio-inputs"></div>
+    <div style="display:flex;gap:4px;margin-top:7px;flex-wrap:wrap">
+      <button class="btn" onclick="applyRatioPreset('book')" style="font-size:10px">書籍</button>
+      <button class="btn" onclick="applyRatioPreset('low')" style="font-size:10px">低め</button>
+      <button class="btn" onclick="applyRatioPreset('high')" style="font-size:10px">高め</button>
+    </div>
+  </div>
+
+  <!-- 年収レンジ逆算 -->
+  <div class="card">
+    <div class="card-t">年収レンジ逆算</div>
+    <div style="font-size:10px;color:var(--ter);margin-bottom:7px">基本給のみ年収（下限〜上限）を入力して倍率を逆算</div>
+    <div id="range-inputs"></div>
+    <button class="btn p" onclick="calcFromRange()" style="width:100%;margin-top:7px">逆算する</button>
+  </div>
+
+  <!-- 業績係数 -->
+  <div class="card">
+    <div class="card-t">会社業績係数（賞与テーブル）</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <input type="range" id="p-biz" min="0.5" max="1.5" step="0.05" value="1.0"
+        oninput="document.getElementById('biz-v').textContent=parseFloat(this.value).toFixed(2);renderAll()"
+        style="flex:1">
+      <span id="biz-v" class="mono" style="font-weight:600;color:var(--accent);width:36px">1.00</span>
+    </div>
+  </div>
+
+  <!-- 賞与標準額 -->
+  <div class="card">
+    <div class="card-t">等級別標準賞与額（A評価・業績1.0）</div>
+    <div id="bonus-std-inputs"></div>
+  </div>
+
+  <!-- メモ -->
+  <div class="card">
+    <div class="card-t">設計根拠メモ</div>
+    <textarea class="inp" id="design-memo" placeholder="メモ..."></textarea>
+  </div>
+
+  <!-- ボタン群 -->
+  <button class="btn-exec" onclick="exec()">▶ 実行（テーブルに反映）</button>
+  <button class="btn" onclick="saveToMain()" style="width:100%;padding:8px">💾 メインに保存して戻る</button>
+
+</div>
+
+<!-- ===== メインエリア ===== -->
+<div class="main">
+
+  <!-- 情報バナー -->
+  <div class="card" style="padding:8px 14px;background:var(--accent-l);border-color:var(--accent-m)">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div id="design-info" style="font-size:12px;color:var(--accent)"></div>
+      <div style="font-size:10px;color:var(--ter)" id="saved-at"></div>
+    </div>
+  </div>
+
+  <!-- セクションタブ -->
+  <div class="sec-tabs" id="sec-tabs">
+    <button class="sec-tab active" onclick="switchSection('table',this)">① 基本給テーブル</button>
+    <button class="sec-tab" onclick="switchSection('range',this)">② 年収レンジ</button>
+    <button class="sec-tab" onclick="switchSection('course',this)">③ コース別テーブル</button>
+    <button class="sec-tab" onclick="switchSection('matrix',this)">④ 昇降給マトリクス</button>
+    <button class="sec-tab" onclick="switchSection('bonus',this)">⑤ 賞与テーブル</button>
+    <button class="sec-tab" onclick="switchSection('check',this)">⑥ 整合性</button>
+    <button class="sec-tab" onclick="switchSection('sim',this)">⑦ 人件費シミュレーション</button>
+    <button class="sec-tab" onclick="switchSection('compare',this)">📊 比較</button>
+  </div>
+
+  <!-- ① 基本給テーブル -->
+  <div class="sec active" id="sec-table">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+        <div class="card-t" style="margin-bottom:0">基本給テーブル</div>
+        <div style="font-size:10px;color:var(--ter)">
+          <span style="background:#fff;border:1px solid var(--border);padding:2px 7px;border-radius:4px">■ 通常</span>
+          <span style="background:#f0f0f0;color:#aaa;border:1px solid #ddd;padding:2px 7px;border-radius:4px;margin-left:4px">■ 臨時</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl" id="tbl-salary"></table></div>
+    </div>
+  </div>
+
+  <!-- ② 年収レンジ -->
+  <div class="sec" id="sec-range">
+    <div class="card">
+      <div class="card-t">等級別 年収レンジ</div>
+      <div style="margin-bottom:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <label style="font-size:11px;display:flex;align-items:center;gap:5px">
+          <input type="checkbox" id="show-bonus" checked onchange="renderRange()"> 賞与込み表示
+        </label>
+        <div style="font-size:10px;color:var(--ter)">■ 基本給年収　■（薄）賞与上乗せ</div>
+      </div>
+      <div id="range-chart"></div>
+      <div style="overflow-x:auto;margin-top:12px"><table class="tbl" id="tbl-range"></table></div>
+    </div>
+  </div>
+
+  <!-- ③ コース別テーブル -->
+  <div class="sec" id="sec-course">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+        <div>
+          <div class="card-t" style="margin-bottom:2px">コース別給与テーブル</div>
+          <div style="font-size:10px;color:var(--ter)">基本テーブルをベースにコースごとにカスタマイズできます</div>
+        </div>
+        <button class="btn p" onclick="addCourse()">＋ コース追加</button>
+      </div>
+      <div class="course-tab" id="course-tabs"></div>
+      <div id="course-content"></div>
+    </div>
+  </div>
+
+  <!-- ④ 昇降給マトリクス -->
+  <div class="sec" id="sec-matrix">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div>
+          <div class="card-t" style="margin-bottom:2px">昇降給マトリクス（書籍正式値）</div>
+          <div style="font-size:10px;color:var(--ter)">評価×等級 → ステップ変動数。セルをクリックして編集できます。</div>
+        </div>
+        <button class="btn" onclick="resetMatrix()">書籍値にリセット</button>
+      </div>
+      <div style="overflow-x:auto"><table class="mtbl" id="tbl-matrix"></table></div>
+      <div style="margin-top:8px;padding:9px 11px;background:var(--accent-l);border-radius:8px;font-size:11px;color:var(--accent)">
+        <strong>読み方：</strong>G3社員がS評価 → +5ステップ × ピッチ3,000円 = <strong>+15,000円昇給</strong><br>
+        下位等級は変動幅が小さく、上位等級は責任の重さを反映して変動幅が大きい設計です。
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 賞与テーブル -->
+  <div class="sec" id="sec-bonus">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div>
+          <div class="card-t" style="margin-bottom:2px">等級別賞与テーブル（書籍正式値）</div>
+          <div style="font-size:10px;color:var(--ter)">等級別標準賞与額 × 個人評価係数 × 会社業績係数</div>
+        </div>
+        <button class="btn" onclick="resetBonus()">書籍値にリセット</button>
+      </div>
+      <div style="overflow-x:auto"><table class="btbl" id="tbl-bonus"></table></div>
+    </div>
+  </div>
+
+  <!-- ⑥ 整合性チェック -->
+  <div class="sec" id="sec-check">
+    <div class="card">
+      <div class="card-t">整合性チェック</div>
+      <div id="check-items"></div>
+      <div id="check-summary" style="margin-top:10px;padding:9px 12px;background:var(--bg);border-radius:8px;font-size:12px;font-weight:500"></div>
+    </div>
+  </div>
+
+  <!-- ⑦ 人件費シミュレーション -->
+  <div class="sec" id="sec-sim">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+        <div>
+          <div class="card-t" style="margin-bottom:2px">人件費シミュレーション</div>
+          <div style="font-size:10px;color:var(--ter)">現行 vs パターンA/B/Cの月額基本給を比較します</div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button class="btn" onclick="addSimRow()">＋ 追加</button>
+          <button class="btn p" onclick="runSim()">▶ 試算</button>
+          <button class="btn" onclick="clearSim()">🗑 クリア</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:14px">
+        <table style="width:100%;border-collapse:collapse;font-size:12px" id="sim-input">
+          <thead><tr style="background:var(--bg)">
+            <th style="border:1px solid var(--border);padding:6px 8px;text-align:left">氏名</th>
+            <th style="border:1px solid var(--border);padding:6px 8px;text-align:center">等級</th>
+            <th style="border:1px solid var(--border);padding:6px 8px;text-align:center">Step</th>
+            <th style="border:1px solid var(--border);padding:6px 8px;text-align:right">現在基本給</th>
+            <th style="border:1px solid var(--border);padding:6px 8px;width:30px"></th>
+          </tr></thead>
+          <tbody id="sim-body"></tbody>
+        </table>
+      </div>
+      <div id="sim-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- パターン比較 -->
+  <div class="sec" id="sec-compare">
+    <div class="card">
+      <div class="card-t">パターン比較（A / B / C）</div>
+      <div class="comp-g" id="comp-grid"></div>
+    </div>
+  </div>
+
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ══════════════════════════════════
+/* ════════════════════════════════
    定数
-════════════════════════════════════ */
-const GRADE_NAMES  = ['G1 育成段階','G2 一人前','G3 チーフ','G4 課長','G5 部長','G6 役員'];
-const GRADE_SHORT  = ['G1','G2','G3','G4','G5','G6'];
-const GRADE_COLORS = ['#3D6EBF','#2D9E7A','#B87518','#C04040','#7A60C0','#404040'];
+════════════════════════════════ */
+const GN = ['G1 育成','G2 一人前','G3 チーフ','G4 課長','G5 部長','G6 役員'];
+const GS = ['G1','G2','G3','G4','G5','G6'];
+const GC = ['#3D6EBF','#2D9E7A','#B87518','#C04040','#7A60C0','#505050'];
+const PT = [2000,2500,3000,4000,5000,6000]; // ピッチ（書籍正式値）
 
-/* 書籍正式値：昇降給マトリクス（IMG_4346） */
-const DEFAULT_MATRIX = {
-  'SS': [6,6,6,7,7,8], 'S':  [5,5,5,5,5,6],
-  'A+': [3,3,3,2,3,3], 'A':  [2,2,2,1,1,0],
-  'A-': [1,1,1,0,0,-1],'B':  [0,0,0,-1,-2,-3],
-  'C':  [0,-1,-1,-3,-4,-6]
+const DEF_RATIOS = [1.00,1.15,1.33,1.60,2.08,2.73];
+const DEF_MATRIX = {
+  'SS':[6,6,6,7,7,8],'S':[5,5,5,5,5,6],
+  'A+':[3,3,3,2,3,3],'A':[2,2,2,1,1,0],
+  'A-':[1,1,1,0,0,-1],'B':[0,0,0,-1,-2,-3],
+  'C':[0,-1,-1,-3,-4,-6]
+};
+const DEF_BONUS = {
+  'SS+':[2.0,2.0,2.4,3.0,3.0,3.0],'SS':[1.6,1.6,1.8,2.0,2.0,1.75],
+  'S+':[1.4,1.4,1.3,1.7,1.75,1.5],'S':[1.2,1.2,1.15,1.4,1.5,1.25],
+  'A+':[1.1,1.1,1.0,1.2,1.25,1.0],'A':[1.0,1.0,0.9,1.0,1.0,0.75],
+  'A-':[0.95,0.95,0.75,0.8,0.75,0.5],'B':[0.8,0.8,0.4,0.6,0.5,0.3],
+  'C':[0.5,0.5,0.0,0.3,0.25,0.0],'0':[0,0,0,0,0,0]
 };
 
-/* 書籍正式値：賞与係数（IMG_4348） */
-const DEFAULT_BONUS_COEFS = {
-  'SS+': [2.0, 2.0, 2.4, 3.0, 3.0, 3.0],
-  'SS':  [1.6, 1.6, 1.8, 2.0, 2.0, 1.75],
-  'S+':  [1.4, 1.4, 1.3, 1.7, 1.75,1.5],
-  'S':   [1.2, 1.2, 1.15,1.4, 1.5, 1.25],
-  'A+':  [1.1, 1.1, 1.0, 1.2, 1.25,1.0],
-  'A':   [1.0, 1.0, 0.9, 1.0, 1.0, 0.75],
-  'A-':  [0.95,0.95,0.75,0.8, 0.75,0.5],
-  'B':   [0.8, 0.8, 0.4, 0.6, 0.5, 0.3],
-  'C':   [0.5, 0.5, 0.0, 0.3, 0.25,0.0],
-  '0':   [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-};
+/* ════════════════════════════════
+   状態
+════════════════════════════════ */
+let projId='', curPat='A';
+let patterns={A:null,B:null,C:null};
+let matrix=JSON.parse(JSON.stringify(DEF_MATRIX));
+let bonusCoefs=JSON.parse(JSON.stringify(DEF_BONUS));
+let bonusStd=[150000,200000,280000,380000,500000,700000];
+let courses=[]; // コース別テーブル
+let curCourse='base';
+let simRows=[], simId=0;
 
-/* 市場データ */
-const MARKET_DATA = {
-  'IT・ソフトウェア':   {init:258000, avg:390000},
-  '製造業':            {init:238000, avg:320000},
-  '小売・流通':         {init:230000, avg:295000},
-  '金融・保険':         {init:248000, avg:410000},
-  '医療・福祉':         {init:228000, avg:300000},
-  '建設・不動産':       {init:236000, avg:336000},
-  'サービス業':         {init:220000, avg:278000},
-  '飲食・ホスピタリティ':{init:210000, avg:270000},
-};
-
-/* ══════════════════════════════════
-   状態管理
-════════════════════════════════════ */
-let currentPattern = 'A';
-let patterns = { A: null, B: null, C: null };
-let matrixData   = JSON.parse(JSON.stringify(DEFAULT_MATRIX));
-let bonusCoefs   = JSON.parse(JSON.stringify(DEFAULT_BONUS_COEFS));
-let bonusStdAmounts = [150000, 200000, 280000, 380000, 500000, 700000]; // 等級別標準賞与額
-let projId = '';
-let currentSection = 'table';
-
-/* ══════════════════════════════════
+/* ════════════════════════════════
    初期化
-════════════════════════════════════ */
-window.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(location.search);
-  const company    = params.get('company') || '';
-  const industry   = params.get('industry') || '';
-  const gradeCount = parseInt(params.get('grades')) || 6;
-  const type9      = params.get('type9') || '';
-  projId = params.get('projectId') || 'default';
+════════════════════════════════ */
+addEventListener('DOMContentLoaded',()=>{
+  const p=new URLSearchParams(location.search);
+  const company=p.get('company')||'';
+  const industry=p.get('industry')||'';
+  const gc=parseInt(p.get('grades'))||6;
+  const type9=p.get('type9')||'';
+  const dt=p.get('doubleTrack')==='1';
+  projId=p.get('projectId')||'default';
 
-  if (company) document.getElementById('company-badge').textContent = company;
-  document.getElementById('design-info').innerHTML =
-    `<strong>${company || '（会社名未設定）'}</strong>　` +
-    (industry ? `${industry}　` : '') +
-    (type9 ? `推奨類型：${type9}　` : '') +
-    `等級数：${gradeCount}段階`;
+  if(company) document.getElementById('company-badge').textContent=company;
+  document.getElementById('design-info').innerHTML=
+    `<strong>${company||'（未設定）'}</strong>　${industry?industry+'　':''}${type9?'推奨類型：'+type9+'　':''}${gc}等級${dt?' ／ 複線型':''}`;
+  document.getElementById('p-gc').value=Math.min(Math.max(gc,4),6);
 
-  document.getElementById('p-grade-count').value = Math.min(Math.max(gradeCount, 4), 6);
-
-  // 保存データを復元
-  _loadFromStorage();
-  buildRatioInputs();
-  buildRangeInputs();
-  buildBonusStdInputs();
-  initSimRows();
-  executeRecalc();
+  // 職種コース情報を読み込む
+  _loadCourses();
+  _loadStorage();
+  buildInputs();
+  exec();
 });
 
-/* ══════════════════════════════════
+/* ════════════════════════════════
+   職種コース情報の読み込み
+════════════════════════════════ */
+function _loadCourses(){
+  try{
+    const raw=localStorage.getItem(`hr_salary_courses_${projId}`);
+    if(!raw) return;
+    const d=JSON.parse(raw);
+    // 基本コース + メインシステムで設定された職種コース
+    courses=[{id:'base',name:'共通（全等級）',branchFrom:1,ratios:null}];
+    (d.courses||[]).forEach(c=>{
+      courses.push({id:c.id,name:c.name,branchFrom:4,ratios:null});
+    });
+    // 複線型の場合は管理職/専門職コースを追加
+    if(d.doubleTrack){
+      if(!courses.find(c=>c.id==='mgmt'))
+        courses.push({id:'mgmt',name:'管理職コース',branchFrom:4,ratios:null});
+      if(!courses.find(c=>c.id==='spec'))
+        courses.push({id:'spec',name:'専門職コース',branchFrom:4,ratios:null});
+    }
+  }catch(e){}
+  if(courses.length===0)
+    courses=[{id:'base',name:'共通',branchFrom:1,ratios:null}];
+}
+
+/* ════════════════════════════════
    localStorage
-════════════════════════════════════ */
-function _storageKey() { return `hr_salary_design_${projId}`; }
+════════════════════════════════ */
+function _key(){ return `hr_salary_design_${projId}`; }
 
-function _loadFromStorage() {
-  try {
-    const raw = localStorage.getItem(_storageKey());
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d.g1Base)       document.getElementById('p-g1-base').value     = d.g1Base;
-    if (d.stdRate)      document.getElementById('p-std-rate').value    = d.stdRate;
-    if (d.steps)        document.getElementById('p-steps').value       = d.steps;
-    if (d.tempSteps !== undefined) document.getElementById('p-temp-steps').value = d.tempSteps;
-    if (d.promoRate !== undefined) document.getElementById('p-promo-rate').value = d.promoRate;
-    if (d.gradeCount)   document.getElementById('p-grade-count').value = d.gradeCount;
-    if (d.matrixData)   matrixData = d.matrixData;
-    if (d.bonusCoefs)   bonusCoefs = d.bonusCoefs;
-    if (d.bonusStd)     bonusStdAmounts = d.bonusStd;
-    if (d.memo)         document.getElementById('design-memo').value   = d.memo;
-    if (d.patterns)     patterns = d.patterns;
-    if (d.savedAt)      document.getElementById('last-saved-at').textContent = '最終保存：' + d.savedAt;
-  } catch(e) {}
+function _loadStorage(){
+  try{
+    const d=JSON.parse(localStorage.getItem(_key())||'null');
+    if(!d) return;
+    if(d.g1) document.getElementById('p-g1').value=d.g1;
+    if(d.rate) document.getElementById('p-rate').value=d.rate;
+    if(d.steps) document.getElementById('p-steps').value=d.steps;
+    if(d.temp!==undefined) document.getElementById('p-temp').value=d.temp;
+    if(d.promo!==undefined) document.getElementById('p-promo').value=d.promo;
+    if(d.gc) document.getElementById('p-gc').value=d.gc;
+    if(d.mat) matrix=d.mat;
+    if(d.bon) bonusCoefs=d.bon;
+    if(d.std) bonusStd=d.std;
+    if(d.pats) patterns=d.pats;
+    if(d.courses) courses=d.courses;
+    if(d.memo) document.getElementById('design-memo').value=d.memo;
+    if(d.savedAt) document.getElementById('saved-at').textContent='保存：'+d.savedAt;
+    buildInputs(d.ratios);
+  }catch(e){}
 }
 
-function _saveToStorage(data) {
-  const now = new Date().toLocaleString('ja-JP');
-  const payload = { ...data, savedAt: now };
-  localStorage.setItem(_storageKey(), JSON.stringify(payload));
-  document.getElementById('last-saved-at').textContent = '最終保存：' + now;
-  // メインシステムからも参照できるよう同じキーに保存
-  return payload;
+function _save(extra={}){
+  const p=_p();
+  const now=new Date().toLocaleString('ja-JP');
+  const d={g1:p.g1,rate:p.rate,steps:p.steps,temp:p.temp,promo:p.promo,
+    gc:p.gc,ratios:p.ratios,mat:matrix,bon:bonusCoefs,
+    std:bonusStd,pats:patterns,courses,
+    memo:document.getElementById('design-memo').value,
+    savedAt:now,...extra};
+  localStorage.setItem(_key(),JSON.stringify(d));
+  document.getElementById('saved-at').textContent='保存：'+now;
+  return d;
 }
 
-function saveToMain() {
-  const d = _getParams();
-  const payload = {
-    g1Base: d.g1Base, stdRate: d.stdRate, steps: d.steps,
-    tempSteps: d.tempSteps, promoRate: d.promoRate,
-    gradeCount: d.gc, ratios: d.ratios, matrixData, bonusCoefs,
-    bonusStd: bonusStdAmounts, patterns,
-    memo: document.getElementById('design-memo').value,
-  };
-  _saveToStorage(payload);
-  showToast('メインシステムに保存しました');
-  setTimeout(() => {
-    const back = `hr_system_v1.html?projectId=${projId}`;
-    if (window.opener) { window.opener.focus(); window.close(); }
-    else window.location.href = back;
-  }, 800);
+function saveToMain(){
+  _save();
+  toast('メインシステムに保存しました');
+  setTimeout(()=>{
+    if(window.opener){window.opener.focus();window.close();}
+    else location.href='hr_system_v1.html?projectId='+projId;
+  },800);
 }
 
-/* ══════════════════════════════════
-   パターン管理
-════════════════════════════════════ */
-function switchPattern(p) {
-  currentPattern = p;
-  document.querySelectorAll('.pattern-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(`ptab-${p}`).classList.add('active');
-  document.getElementById('pattern-badge').textContent = `パターン${p}`;
-
-  if (patterns[p]) {
-    const d = patterns[p];
-    document.getElementById('p-g1-base').value   = d.g1Base;
-    document.getElementById('p-std-rate').value  = d.stdRate;
-    document.getElementById('p-steps').value     = d.steps;
-    document.getElementById('p-temp-steps').value= d.tempSteps ?? 5;
-    document.getElementById('p-promo-rate').value= d.promoRate;
-    document.getElementById('p-grade-count').value = d.gc;
-    if (d.matrixData) matrixData = d.matrixData;
-    if (d.bonusCoefs) bonusCoefs = d.bonusCoefs;
-    if (d.bonusStd)   bonusStdAmounts = d.bonusStd;
-    if (d.memo)       document.getElementById('design-memo').value = d.memo;
-    buildRatioInputs(d.ratios);
-    buildRangeInputs();
-    buildBonusStdInputs();
-    executeRecalc();
-    showToast(`パターン${p}を読み込みました`);
-  } else {
-    showToast(`パターン${p}（未保存）`);
-  }
-}
-
-function saveCurrentPattern() {
-  const d = _getParams();
-  patterns[currentPattern] = {
-    ...d, matrixData: JSON.parse(JSON.stringify(matrixData)),
-    bonusCoefs: JSON.parse(JSON.stringify(bonusCoefs)),
-    bonusStd: [...bonusStdAmounts],
-    memo: document.getElementById('design-memo').value,
-  };
-  const raw = localStorage.getItem(_storageKey());
-  const existing = raw ? JSON.parse(raw) : {};
-  _saveToStorage({ ...existing, patterns });
-  showToast(`パターン${currentPattern}を保存しました`);
-  renderCompare();
-}
-
-/* ══════════════════════════════════
+/* ════════════════════════════════
    パラメータ取得
-════════════════════════════════════ */
-function _getParams() {
-  const gc       = parseInt(document.getElementById('p-grade-count').value);
-  const g1Base   = parseInt(document.getElementById('p-g1-base').value) || 220000;
-  const stdRate  = parseFloat(document.getElementById('p-std-rate').value) || 2.5;
-  const steps    = parseInt(document.getElementById('p-steps').value) || 15;
-  const tempSteps= parseInt(document.getElementById('p-temp-steps').value) || 5;
-  const promoRate= parseFloat(document.getElementById('p-promo-rate').value);
-  const ratios   = Array.from({length: gc}, (_, i) =>
-    parseFloat(document.getElementById(`ratio-${i}`)?.value) || [1,1.18,1.40,1.70,2.10,2.65][i]
-  );
-  const bases  = ratios.map(r => Math.round(g1Base * r / 1000) * 1000);
-  const pitches= DEFAULT_MATRIX && Array.from({length: gc}, (_, i) => {
-    const defP = [2000,2500,3000,4000,5000,6000][i];
-    return defP;
-  });
-  const bizCoef = parseFloat(document.getElementById('p-biz-coef').value) || 1.0;
-  return { gc, g1Base, stdRate, steps, tempSteps, promoRate, ratios, bases, pitches, bizCoef };
+════════════════════════════════ */
+function _p(){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  const g1=parseInt(document.getElementById('p-g1').value)||200000;
+  const rate=parseFloat(document.getElementById('p-rate').value)||2.5;
+  const steps=parseInt(document.getElementById('p-steps').value)||15;
+  const temp=parseInt(document.getElementById('p-temp').value)||5;
+  const promo=parseFloat(document.getElementById('p-promo').value)||0;
+  const ratios=Array.from({length:gc},(_,i)=>
+    parseFloat(document.getElementById(`r-${i}`)?.value)||DEF_RATIOS[i]);
+  const bases=ratios.map(r=>Math.round(g1*r/1000)*1000);
+  const pitches=PT.slice(0,gc);
+  const biz=parseFloat(document.getElementById('p-biz').value)||1.0;
+  return {gc,g1,rate,steps,temp,promo,ratios,bases,pitches,biz};
 }
 
-function setPreset(v) {
-  document.getElementById('p-g1-base').value = v;
+function setG1(v){
+  document.getElementById('p-g1').value=v;
+  updatePreviews();
 }
 
-/* ══════════════════════════════════
-   倍率入力UI
-════════════════════════════════════ */
-function buildRatioInputs(savedRatios) {
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  const defR = [1.00,1.18,1.40,1.70,2.10,2.65];
-  const container = document.getElementById('ratio-inputs');
-  container.innerHTML = '';
-  for (let i = 0; i < gc; i++) {
-    const row = document.createElement('div');
-    row.className = 'param-row';
-    const val = savedRatios ? savedRatios[i] : defR[i];
-    row.innerHTML = `
-      <span class="param-label" style="color:${GRADE_COLORS[i]};font-weight:600">${GRADE_SHORT[i]}</span>
-      <input type="number" class="param-input" id="ratio-${i}"
-        value="${val}" step="0.01" min="1" max="5" style="color:${GRADE_COLORS[i]}">
-    `;
-    container.appendChild(row);
+/* ════════════════════════════════
+   入力UI構築
+════════════════════════════════ */
+function buildInputs(savedR){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  // 倍率入力
+  const ri=document.getElementById('ratio-inputs');
+  ri.innerHTML='';
+  for(let i=0;i<gc;i++){
+    const v=savedR?savedR[i]:DEF_RATIOS[i];
+    const g1=parseInt(document.getElementById('p-g1').value)||200000;
+    const s1=Math.round(g1*v/1000)*1000;
+    const d=document.createElement('div');
+    d.className='row';
+    d.innerHTML=`<span class="lbl" style="color:${GC[i]};font-weight:600">${GS[i]}</span>
+      <input type="number" class="inp mono" id="r-${i}" value="${v}" step="0.01" min="1" max="5"
+        style="width:70px;color:${GC[i]}" oninput="updatePreviews()">
+      <span id="p-${i}" style="font-size:10px;color:${GC[i]};font-family:var(--mono);white-space:nowrap">=<strong>${s1.toLocaleString()}</strong></span>`;
+    ri.appendChild(d);
+  }
+  // 年収レンジ入力
+  const defRange=[[3000000,3600000],[3600000,4800000],[4500000,6000000],
+    [6000000,8400000],[8400000,12000000],[12000000,18000000]];
+  const rri=document.getElementById('range-inputs');
+  rri.innerHTML='';
+  for(let i=0;i<gc;i++){
+    const d=document.createElement('div');
+    d.style.marginBottom='6px';
+    d.innerHTML=`<div style="font-size:10px;font-weight:600;color:${GC[i]};margin-bottom:2px">${GS[i]} 年収（基本給のみ）</div>
+      <div style="display:flex;gap:3px;align-items:center">
+        <input type="number" class="inp mono" id="rng-lo-${i}" value="${defRange[i][0]}" step="100000" style="flex:1;font-size:11px">
+        <span style="font-size:10px;color:var(--ter)">〜</span>
+        <input type="number" class="inp mono" id="rng-hi-${i}" value="${defRange[i][1]}" step="100000" style="flex:1;font-size:11px">
+      </div>`;
+    rri.appendChild(d);
+  }
+  // 賞与標準額
+  const bsi=document.getElementById('bonus-std-inputs');
+  bsi.innerHTML='';
+  for(let i=0;i<gc;i++){
+    const d=document.createElement('div');
+    d.className='row';
+    d.innerHTML=`<span class="lbl" style="color:${GC[i]};font-weight:600">${GS[i]}</span>
+      <input type="number" class="inp mono" id="bs-${i}" value="${bonusStd[i]||150000}" step="10000" min="0" style="font-size:11px">`;
+    bsi.appendChild(d);
   }
 }
 
-/* ══════════════════════════════════
-   年収レンジ入力UI
-════════════════════════════════════ */
-function buildRangeInputs() {
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  const container = document.getElementById('range-inputs');
-  container.innerHTML = '';
-  const defRange = [
-    [3000000,3600000],[3600000,4800000],[4500000,6000000],
-    [6000000,8400000],[8400000,12000000],[12000000,18000000]
-  ];
-  for (let i = 0; i < gc; i++) {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'margin-bottom:8px';
-    wrap.innerHTML = `
-      <div style="font-size:10px;font-weight:600;color:${GRADE_COLORS[i]};margin-bottom:3px">${GRADE_SHORT[i]} 想定年収（基本給のみ）</div>
-      <div style="display:flex;gap:4px;align-items:center">
-        <input type="number" class="param-input" id="range-min-${i}" value="${defRange[i][0]}"
-          step="100000" style="flex:1;font-size:11px" placeholder="下限">
-        <span style="font-size:10px;color:var(--text-tertiary)">〜</span>
-        <input type="number" class="param-input" id="range-max-${i}" value="${defRange[i][1]}"
-          step="100000" style="flex:1;font-size:11px" placeholder="上限">
-      </div>
-    `;
-    container.appendChild(wrap);
+function updatePreviews(){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  const g1=parseInt(document.getElementById('p-g1').value)||200000;
+  for(let i=0;i<gc;i++){
+    const r=parseFloat(document.getElementById(`r-${i}`)?.value)||DEF_RATIOS[i];
+    const s1=Math.round(g1*r/1000)*1000;
+    const el=document.getElementById(`p-${i}`);
+    if(el) el.innerHTML='=<strong>'+s1.toLocaleString()+'</strong>';
   }
 }
 
-function calcFromRange() {
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  const steps = parseInt(document.getElementById('p-steps').value) || 15;
-  // 各等級のStep1（下限）とStep15（上限）から基本給とピッチを逆算
-  // Step1 = 下限年収 / 12, Step15 = 上限年収 / 12
-  // ピッチ = (Step15 - Step1) / (steps - 1)
-  // G1のStep1から倍率を計算
-  const g1Min = parseInt(document.getElementById('range-min-0').value) || 3000000;
-  const g1Base = Math.round(g1Min / 12 / 1000) * 1000;
-  document.getElementById('p-g1-base').value = g1Base;
-
-  for (let i = 0; i < gc; i++) {
-    const minY = parseInt(document.getElementById(`range-min-${i}`)?.value) || g1Min * [1,1.2,1.5,2,2.8,4][i];
-    const maxY = parseInt(document.getElementById(`range-max-${i}`)?.value) || minY * 1.2;
-    const step1  = Math.round(minY / 12 / 1000) * 1000;
-    const step15 = Math.round(maxY / 12 / 1000) * 1000;
-    const ratio  = Math.round((step1 / g1Base) * 100) / 100;
-    const inp = document.getElementById(`ratio-${i}`);
-    if (inp) inp.value = Math.max(1, ratio);
+function applyRatioPreset(t){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  const pre={book:[1.00,1.15,1.33,1.60,2.08,2.73],
+    low:[1.00,1.12,1.28,1.52,1.95,2.50],
+    high:[1.00,1.18,1.40,1.70,2.20,2.90]};
+  const v=pre[t]||pre.book;
+  for(let i=0;i<gc;i++){
+    const el=document.getElementById(`r-${i}`);
+    if(el) el.value=v[i];
   }
-  // stdRateも逆算（G1のステップ幅から）
-  const g1Min2 = parseInt(document.getElementById('range-min-0').value) || 3000000;
-  const g1Max  = parseInt(document.getElementById('range-max-0').value) || 3600000;
-  const g1Step1 = g1Min2 / 12;
-  const g1Step15= g1Max  / 12;
-  const impliedPitch = (g1Step15 - g1Step1) / (steps - 1);
-  const impliedRate  = Math.round(impliedPitch / g1Step1 * 100 * 10) / 10;
-  document.getElementById('p-std-rate').value = Math.min(Math.max(impliedRate, 1), 5);
-
-  showToast('年収レンジから逆算しました。「実行」で反映してください。');
+  updatePreviews();
+  toast(t==='book'?'書籍モデル':t==='low'?'低め設計':'高め設計');
 }
 
-/* ══════════════════════════════════
-   賞与標準額入力UI
-════════════════════════════════════ */
-function buildBonusStdInputs() {
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  const container = document.getElementById('bonus-std-inputs');
-  container.innerHTML = '';
-  for (let i = 0; i < gc; i++) {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px';
-    wrap.innerHTML = `
-      <span style="font-size:10px;font-weight:600;color:${GRADE_COLORS[i]}">${GRADE_SHORT[i]}</span>
-      <input type="number" class="param-input" id="bonus-std-${i}"
-        value="${bonusStdAmounts[i] || 150000}" step="10000" min="0"
-        style="width:90px;font-size:11px;text-align:right">
-      <span style="font-size:9px;color:var(--text-tertiary)">円/回</span>
-    `;
-    container.appendChild(wrap);
+function calcFromRange(){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  const steps=parseInt(document.getElementById('p-steps').value)||15;
+  const lo0=parseInt(document.getElementById('rng-lo-0').value)||3000000;
+  const hi0=parseInt(document.getElementById('rng-hi-0').value)||3600000;
+  const g1=Math.round(lo0/12/1000)*1000;
+  document.getElementById('p-g1').value=g1;
+  for(let i=0;i<gc;i++){
+    const lo=parseInt(document.getElementById(`rng-lo-${i}`)?.value)||lo0*[1,1.2,1.5,2,2.8,4][i];
+    const r=Math.round(lo/12/g1*100)/100;
+    const el=document.getElementById(`r-${i}`);
+    if(el) el.value=Math.max(1,r).toFixed(2);
   }
+  const pitch=(hi0-lo0)/12/(steps-1);
+  const rate=Math.round(pitch/(lo0/12)*100*10)/10;
+  document.getElementById('p-rate').value=Math.min(Math.max(rate,1),5);
+  updatePreviews();
+  toast('年収から逆算しました。「実行」で反映してください。');
 }
 
-/* ══════════════════════════════════
-   実行ボタン
-════════════════════════════════════ */
-function executeRecalc() {
-  // 賞与標準額を読み取り
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  for (let i = 0; i < gc; i++) {
-    const inp = document.getElementById(`bonus-std-${i}`);
-    if (inp) bonusStdAmounts[i] = parseInt(inp.value) || bonusStdAmounts[i];
+/* ════════════════════════════════
+   実行
+════════════════════════════════ */
+function exec(){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  for(let i=0;i<gc;i++){
+    const el=document.getElementById(`bs-${i}`);
+    if(el) bonusStd[i]=parseInt(el.value)||bonusStd[i];
   }
   renderAll();
-  showToast('テーブルに反映しました');
+  toast('テーブルに反映しました');
 }
 
-function renderAll() {
-  const p = _getParams();
-  renderSalaryTable(p);
-  renderRangeBars(p);
+function renderAll(){
+  const p=_p();
+  renderTable(p);
+  renderRange(p);
+  renderCourse(p);
   renderMatrix(p);
-  renderBonusTable(p);
+  renderBonus(p);
   renderChecks(p);
   renderCompare();
 }
 
-/* ══════════════════════════════════
+/* ════════════════════════════════
    ① 基本給テーブル
-════════════════════════════════════ */
-function renderSalaryTable(p) {
-  const { gc, g1Base, stdRate, steps, tempSteps, promoRate, ratios } = p;
-  const bases  = ratios.map(r => Math.round(g1Base * r / 1000) * 1000);
-  // ピッチは書籍正式値（等級別固定）
-  const pitches = [2000,2500,3000,4000,5000,6000].slice(0, gc);
+════════════════════════════════ */
+function renderTable(p){
+  const {gc,g1,steps,temp,bases,pitches,promo}=p;
+  const total=steps+temp;
+  const el=document.getElementById('tbl-salary');
+  let h='<thead><tr><th>Step</th>';
+  for(let i=0;i<gc;i++)
+    h+=`<th style="color:${GC[i]}">${GS[i]}<br><span style="font-size:9px;font-weight:400">ピッチ${pitches[i].toLocaleString()}</span></th>`;
+  h+='</tr></thead><tbody>';
 
-  const el = document.getElementById('salary-table-el');
-  let html = '<thead><tr><th>Step</th>';
-  for (let i = 0; i < gc; i++) {
-    html += `<th style="color:${GRADE_COLORS[i]}">${GRADE_SHORT[i]}<br><span style="font-size:9px;font-weight:400">ピッチ${pitches[i].toLocaleString()}円</span></th>`;
-  }
-  html += '</tr></thead><tbody>';
-
-  const totalSteps = steps + tempSteps;
-
-  for (let s = totalSteps; s >= 1; s--) {
-    const isTemp = s > steps;
-    const trClass = isTemp ? 'zone-temp' : 'zone-normal';
-    html += `<tr class="${trClass}">`;
-    html += `<td class="step-label">${isTemp ? `<span title="臨時ゾーン（制度移行・中途採用時のみ）">※</span>` : ''}${s}</td>`;
-    for (let i = 0; i < gc; i++) {
-      const val = bases[i] + (s - 1) * pitches[i];
-      html += `<td>${val.toLocaleString()}</td>`;
+  for(let s=total;s>=1;s--){
+    const iT=s>steps;
+    h+=`<tr class="${iT?'zone-t':'zone-n'}">`;
+    h+=`<td class="sl">${iT?'<span style="color:#bbb">※</span>':''}${s}</td>`;
+    for(let i=0;i<gc;i++){
+      const v=bases[i]+(s-1)*pitches[i];
+      h+=`<td ${iT?'style="color:#aaa"':''}>${v.toLocaleString()}</td>`;
     }
-    html += '</tr>';
-
-    // Step15とStep16の間に区切り線・説明を挿入
-    if (s === steps + 1) {
-      html += `<tr class="zone-header"><td colspan="${gc+1}" style="padding:4px 8px;font-size:10px;text-align:center;color:#999">
-        ▲ 臨時ゾーン（Step${steps+1}〜${totalSteps}）：制度移行期・中途採用時のみ使用
-        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    h+='</tr>';
+    if(s===steps+1){
+      h+=`<tr class="zone-h"><td colspan="${gc+1}" style="border-top:2px dashed #ccc;padding:5px 8px">
+        ━━ 通常運用上限（Step${steps}） ━━ 以下は臨時ゾーン（制度移行・中途採用時のみ）
       </td></tr>`;
     }
-    // 昇格ラインを表示（Step1の上）
-    if (s === 1 && gc > 1) {
-      // 昇格昇給の参考表示
-      const promoAmounts = bases.map((b, i) => {
-        if (i === 0) return '';
-        const fromVal = bases[i-1] + (steps - 1) * pitches[i-1];
-        const toVal   = bases[i];
-        const diff    = toVal - fromVal;
-        const pct     = Math.round(diff / fromVal * 100 * 10) / 10;
-        return `G${i}→G${i+1}: ${diff >= 0 ? '+' : ''}${diff.toLocaleString()}円(${pct}%)`;
+    if(s===1&&gc>1){
+      const refs=bases.map((b,i)=>{
+        if(i===0) return '';
+        const from=bases[i-1]+(steps-1)*pitches[i-1];
+        const diff=b-from;
+        const pct=Math.round(diff/from*1000)/10;
+        const c=diff>=0?'var(--ok)':'var(--err)';
+        return `<span style="color:${c}">G${i}→G${i+1}: ${diff>=0?'+':''}${diff.toLocaleString()}円(${pct>=0?'+':''}${pct}%)</span>`;
       }).filter(Boolean);
-      if (promoAmounts.length > 0) {
-        html += `<tr class="zone-header"><td colspan="${gc+1}" style="padding:4px 8px;font-size:10px;text-align:center;color:var(--accent)">
-          ↑ 昇格昇給参考（Step${steps}→上位等級Step1）：${promoAmounts.join('　')}
+      if(refs.length)
+        h+=`<tr class="zone-h"><td colspan="${gc+1}" style="background:var(--accent-l);border-top:2px solid var(--accent-m);padding:5px 8px">
+          ↑ 昇格昇給参考（Step${steps}→上位等級Step1）：${refs.join('　')}
         </td></tr>`;
-      }
     }
   }
-  html += '</tbody>';
-  el.innerHTML = html;
+  h+='</tbody>';
+  el.innerHTML=h;
 }
 
-/* ══════════════════════════════════
-   ② 年収レンジ棒グラフ
-════════════════════════════════════ */
-function renderRangeBars(p) {
-  if (!p) p = _getParams();
-  const { gc, steps, ratios, g1Base } = p;
-  const pitches = [2000,2500,3000,4000,5000,6000].slice(0, gc);
-  const bases   = ratios.map(r => Math.round(g1Base * r / 1000) * 1000);
-  const showBonus = document.getElementById('show-bonus-range')?.checked;
-  const bizCoef  = p.bizCoef || 1.0;
-
-  // 各等級の最小・最大基本給年収
-  const minSalary = bases.map(b => b * 12);
-  const maxSalary = bases.map((b, i) => (b + (steps - 1) * pitches[i]) * 12);
-  const minBonus  = bonusStdAmounts.slice(0, gc).map(a => a * bizCoef * 0.8); // C評価相当
-  const maxBonus  = bonusStdAmounts.slice(0, gc).map((a, i) => a * bizCoef * Object.values(DEFAULT_BONUS_COEFS)[0][i]);
-
-  const allVals = [...minSalary, ...maxSalary, ...(showBonus ? maxSalary.map((v,i) => v + maxBonus[i]*2) : [])];
-  const chartMax = Math.ceil(Math.max(...allVals) / 1000000) * 1000000;
-  const chartMin = Math.floor(Math.min(...minSalary) / 500000) * 500000;
-  const chartH   = 340;
-  const barW     = 56;
-  const gap      = 16;
-
-  const toY = val => chartH - Math.round((val - chartMin) / (chartMax - chartMin) * chartH);
-
-  // 軸ラベル
-  const axisSteps = 6;
-  const axisLabels = Array.from({length: axisSteps+1}, (_, i) => {
-    const v = chartMin + (chartMax - chartMin) * i / axisSteps;
-    return { v, y: toY(v) };
-  });
-
-  const totalW = gc * (barW + gap) + gap + 80;
-
-  let svg = `<svg width="${totalW}" height="${chartH + 60}" style="overflow:visible;font-family:'Noto Sans JP',sans-serif">`;
-
-  // 軸ライン
-  axisLabels.forEach(({v, y}) => {
-    const label = v >= 1000000 ? (v/1000000).toFixed(1) + 'M' : (v/10000) + '万';
-    svg += `<line x1="70" y1="${y+20}" x2="${totalW-10}" y2="${y+20}" stroke="#e2ded6" stroke-width="1"/>`;
-    svg += `<text x="68" y="${y+24}" font-size="9" fill="#9c9a94" text-anchor="end">${label}</text>`;
-  });
-
-  for (let i = 0; i < gc; i++) {
-    const x = 80 + i * (barW + gap);
-    const yMin = toY(minSalary[i]) + 20;
-    const yMax = toY(maxSalary[i]) + 20;
-    const barH = Math.max(yMin - yMax, 4);
-
-    // 基本給バー（幅を持たせる）
-    svg += `<rect x="${x}" y="${yMax}" width="${barW}" height="${barH}"
-      fill="${GRADE_COLORS[i]}" rx="3" opacity=".85"/>`;
-
-    if (showBonus) {
-      const yBonusTop = toY(maxSalary[i] + maxBonus[i] * 2) + 20;
-      const bonusH = yMax - yBonusTop;
-      if (bonusH > 0) {
-        svg += `<rect x="${x}" y="${yBonusTop}" width="${barW}" height="${bonusH}"
-          fill="${GRADE_COLORS[i]}" rx="3 3 0 0" opacity=".35"/>`;
-      }
-    }
-
-    // 等級ラベル
-    svg += `<text x="${x + barW/2}" y="${chartH + 36}" font-size="11" fill="${GRADE_COLORS[i]}"
-      text-anchor="middle" font-weight="600">${GRADE_SHORT[i]}</text>`;
-
-    // 上限・下限の金額表示
-    const fmtM = v => (v/10000).toFixed(0) + '万';
-    svg += `<text x="${x + barW/2}" y="${yMax - 4}" font-size="9" fill="${GRADE_COLORS[i]}"
-      text-anchor="middle">${fmtM(maxSalary[i])}</text>`;
-    svg += `<text x="${x + barW/2}" y="${yMin + 12}" font-size="9" fill="${GRADE_COLORS[i]}"
-      text-anchor="middle">${fmtM(minSalary[i])}</text>`;
+/* ════════════════════════════════
+   ② 年収レンジ
+════════════════════════════════ */
+function renderRange(p){
+  if(!p) p=_p();
+  const {gc,steps,bases,pitches,biz}=p;
+  const showB=document.getElementById('show-bonus')?.checked;
+  const minS=bases.map(b=>b*12);
+  const maxS=bases.map((b,i)=>(b+(steps-1)*pitches[i])*12);
+  const maxB=bonusStd.slice(0,gc).map((a,i)=>a*biz*(Object.values(DEF_BONUS)[0][i]||2)*2);
+  const allV=[...minS,...maxS,...(showB?maxS.map((v,i)=>v+maxB[i]):[])];
+  const cMax=Math.ceil(Math.max(...allV)/1000000)*1000000;
+  const cMin=Math.floor(Math.min(...minS)/500000)*500000;
+  const H=300, bW=44, gap=12;
+  const toY=v=>H-Math.round((v-cMin)/(cMax-cMin)*H);
+  const W=gc*(bW+gap)+gap+80;
+  const axN=5;
+  let svg=`<svg width="${W}" height="${H+50}" style="overflow:visible;font-family:'Noto Sans JP',sans-serif">`;
+  for(let i=0;i<=axN;i++){
+    const v=cMin+(cMax-cMin)*i/axN;
+    const y=toY(v)+20;
+    const lb=v>=1000000?(v/1000000).toFixed(1)+'M':(v/10000)+'万';
+    svg+=`<line x1="72" y1="${y}" x2="${W-5}" y2="${y}" stroke="#e2ded6" stroke-width="1"/>
+      <text x="70" y="${y+4}" font-size="9" fill="#9c9a94" text-anchor="end">${lb}</text>`;
   }
+  for(let i=0;i<gc;i++){
+    const x=80+i*(bW+gap);
+    const yMn=toY(minS[i])+20, yMx=toY(maxS[i])+20;
+    const bH=Math.max(yMn-yMx,4);
+    svg+=`<rect x="${x}" y="${yMx}" width="${bW}" height="${bH}" fill="${GC[i]}" rx="3" opacity=".85"/>`;
+    if(showB){
+      const yBT=toY(maxS[i]+maxB[i])+20;
+      const bBH=yMx-yBT;
+      if(bBH>0) svg+=`<rect x="${x}" y="${yBT}" width="${bW}" height="${bBH}" fill="${GC[i]}" rx="3 3 0 0" opacity=".3"/>`;
+    }
+    const fmt=v=>(v/10000).toFixed(0)+'万';
+    svg+=`<text x="${x+bW/2}" y="${yMx-4}" font-size="9" fill="${GC[i]}" text-anchor="middle">${fmt(maxS[i])}</text>
+      <text x="${x+bW/2}" y="${yMn+12}" font-size="9" fill="${GC[i]}" text-anchor="middle">${fmt(minS[i])}</text>
+      <text x="${x+bW/2}" y="${H+38}" font-size="11" fill="${GC[i]}" text-anchor="middle" font-weight="600">${GS[i]}</text>`;
+  }
+  svg+='</svg>';
+  document.getElementById('range-chart').innerHTML=`<div style="overflow-x:auto">${svg}</div>`;
 
-  svg += '</svg>';
+  // 数値テーブル
+  let th=`<thead><tr><th style="text-align:left;background:var(--bg);border:1px solid var(--border);padding:6px 8px">等級</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">Step1基本給</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">Step${steps}基本給</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">基本給年収 下限</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">基本給年収 上限</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">標準賞与（年）</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">賞与込年収 下限</th>
+    <th style="background:var(--bg);border:1px solid var(--border);padding:6px 8px">賞与込年収 上限</th>
+    </tr></thead><tbody>`;
+  let tb='';
+  for(let i=0;i<gc;i++){
+    const bBase=bases[i], bMax=bases[i]+(steps-1)*pitches[i];
+    const std=Math.round(bonusStd[i]*biz)*2;
+    tb+=`<tr><td style="border:1px solid var(--border);padding:5px 8px;font-weight:600;color:${GC[i]}">${GS[i]}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${bBase.toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${bMax.toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${(bBase*12).toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${(bMax*12).toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${std.toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${(bBase*12+std*0.5).toLocaleString()}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${(bMax*12+std).toLocaleString()}</td>
+      </tr>`;
+  }
+  document.getElementById('tbl-range').innerHTML=th+tb+'</tbody>';
+}
 
-  const area = document.getElementById('range-chart-area');
-  area.innerHTML = `
-    <div style="overflow-x:auto;padding:10px 0">
-      <div style="font-size:10px;color:var(--text-tertiary);margin-bottom:8px;display:flex;gap:16px">
-        <span>■ バーの高さ：Step1（下限）〜Step${p.steps || 15}（上限）の基本給年収レンジ</span>
-        ${showBonus ? '<span>■ 薄い部分：賞与込みの上乗せ（A評価・業績係数' + (bizCoef).toFixed(2) + '時）</span>' : ''}
-      </div>
-      ${svg}
-      <div style="margin-top:16px;overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:11px">
-          <tr style="background:var(--bg)">
-            <th style="padding:6px 10px;border:1px solid var(--border);text-align:left">等級</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">基本給下限（月）</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">基本給上限（月）</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">基本給年収下限</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">基本給年収上限</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">標準賞与（A評価）</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">賞与込年収（下限）</th>
-            <th style="padding:6px 10px;border:1px solid var(--border)">賞与込年収（上限）</th>
-          </tr>
-          ${Array.from({length:gc}, (_, i) => {
-            const pitches = [2000,2500,3000,4000,5000,6000];
-            const base = Math.round(g1Base * (ratios[i]||1) / 1000) * 1000;
-            const baseMax = base + (p.steps-1) * pitches[i];
-            const bonus = bonusStdAmounts[i] || 0;
-            const bonusAdj = Math.round(bonus * bizCoef);
-            return `<tr>
-              <td style="border:1px solid var(--border);padding:5px 10px;font-weight:600;color:${GRADE_COLORS[i]}">${GRADE_SHORT[i]}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${base.toLocaleString()}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${baseMax.toLocaleString()}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${(base*12).toLocaleString()}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${(baseMax*12).toLocaleString()}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${(bonusAdj*2).toLocaleString()}<span style="font-size:9px;color:var(--text-tertiary)">円/年</span></td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${(base*12+bonusAdj*2*0.5).toLocaleString()}</td>
-              <td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${(baseMax*12+bonusAdj*2).toLocaleString()}</td>
-            </tr>`;
-          }).join('')}
-        </table>
-      </div>
+/* ════════════════════════════════
+   ③ コース別テーブル
+════════════════════════════════ */
+function renderCourse(p){
+  if(!p) p=_p();
+  // コースタブ
+  const ct=document.getElementById('course-tabs');
+  ct.innerHTML=courses.map(c=>`
+    <button class="c-tab ${c.id===curCourse?'active':''}" onclick="selectCourse('${c.id}')">${c.name}</button>`).join('');
+
+  const cc=document.getElementById('course-content');
+  const course=courses.find(c=>c.id===curCourse)||courses[0];
+  if(!course){cc.innerHTML='コースがありません';return;}
+
+  if(course.id==='base'){
+    cc.innerHTML=`<div style="font-size:11px;color:var(--ter);padding:10px 0">
+      共通テーブルは「① 基本給テーブル」タブをご確認ください。<br>
+      各コースでG1〜G6それぞれの設定をカスタマイズできます。
     </div>`;
-}
-
-/* ══════════════════════════════════
-   ③ 昇降給マトリクス
-════════════════════════════════════ */
-function renderMatrix(p) {
-  if (!p) p = _getParams();
-  const gc = p.gc;
-  const pitches = [2000,2500,3000,4000,5000,6000].slice(0, gc);
-  const el = document.getElementById('matrix-table-el');
-  let html = '<thead><tr><th>総合評価</th>';
-  for (let i = 0; i < gc; i++) html += `<th style="color:${GRADE_COLORS[i]}">${GRADE_SHORT[i]}</th>`;
-  html += '</tr></thead><tbody>';
-
-  Object.entries(matrixData).forEach(([eval_, vals]) => {
-    html += `<tr><th style="font-weight:600;text-align:left;padding:6px 12px">${eval_}</th>`;
-    for (let i = 0; i < gc; i++) {
-      const v = vals[i] ?? 0;
-      const cls = v > 0 ? 'matrix-cell-pos' : v < 0 ? 'matrix-cell-neg' : 'matrix-cell-zero';
-      const amount = Math.abs(v) * pitches[i];
-      html += `<td class="${cls}" onclick="editMatrixCell(this, '${eval_}', ${i}, ${v})"
-        title="${v > 0 ? '+' : ''}${v}ステップ = ${v >= 0 ? '+' : '-'}${amount.toLocaleString()}円">
-        ${v > 0 ? '+' : ''}${v}
-      </td>`;
-    }
-    html += '</tr>';
-  });
-
-  // ピッチ行
-  html += '<tr class="pitch-row"><th style="text-align:left;padding:6px 12px">ピッチ（円）</th>';
-  for (let i = 0; i < gc; i++) html += `<td>${pitches[i].toLocaleString()}</td>`;
-  html += '</tr></tbody>';
-  el.innerHTML = html;
-}
-
-function editMatrixCell(el, evalKey, gi, current) {
-  const newVal = prompt(`${evalKey} × G${gi+1} のステップ変動数を入力（例：-2, 0, +3）`, current);
-  if (newVal === null) return;
-  const n = parseInt(newVal);
-  if (isNaN(n)) return;
-  matrixData[evalKey][gi] = n;
-  renderMatrix(_getParams());
-}
-
-function resetMatrix() {
-  if (!confirm('昇降給マトリクスを書籍の正式値にリセットしますか？')) return;
-  matrixData = JSON.parse(JSON.stringify(DEFAULT_MATRIX));
-  renderMatrix(_getParams());
-  showToast('書籍正式値にリセットしました');
-}
-
-/* ══════════════════════════════════
-   ④ 賞与テーブル
-════════════════════════════════════ */
-function renderBonusTable(p) {
-  if (!p) p = _getParams();
-  const { gc, bizCoef } = p;
-  const el = document.getElementById('bonus-table-el');
-
-  let html = '<thead><tr><th>評価</th><th>係数</th>';
-  for (let i = 0; i < gc; i++) {
-    html += `<th style="color:${GRADE_COLORS[i]}">${GRADE_SHORT[i]}<br>
-      <span style="font-size:9px;font-weight:400">標準${(bonusStdAmounts[i]||0).toLocaleString()}円</span></th>`;
-  }
-  html += '</tr></thead><tbody>';
-
-  Object.entries(bonusCoefs).forEach(([evalLabel, coefs], ei) => {
-    const isHigh = ei < 3;
-    const isLow  = ei > 6;
-    const rowClass = isHigh ? 'bonus-high' : isLow ? 'bonus-low' : '';
-    html += `<tr class="${rowClass}"><td class="eval-label">${evalLabel}</td>`;
-    // G1の係数を代表として表示（等級によって係数が異なるため）
-    html += `<td class="bonus-coef">×${(coefs[0]||0).toFixed(2)}</td>`;
-    for (let i = 0; i < gc; i++) {
-      const coef = coefs[i] ?? coefs[0] ?? 0;
-      const std  = bonusStdAmounts[i] || 0;
-      const amount = Math.round(std * coef * bizCoef);
-      const yearAmount = amount * 2;
-      html += `<td title="${evalLabel}評価・業績係数${bizCoef}・年間${yearAmount.toLocaleString()}円">
-        ${amount.toLocaleString()}<span style="font-size:9px;color:var(--text-tertiary)">/回</span>
-      </td>`;
-    }
-    html += '</tr>';
-  });
-  html += '</tbody>';
-  el.innerHTML = html;
-}
-
-function resetBonus() {
-  if (!confirm('賞与テーブルを書籍の正式値にリセットしますか？')) return;
-  bonusCoefs = JSON.parse(JSON.stringify(DEFAULT_BONUS_COEFS));
-  renderBonusTable(_getParams());
-  showToast('書籍正式値にリセットしました');
-}
-
-/* ══════════════════════════════════
-   ⑤ 整合性チェック
-════════════════════════════════════ */
-function renderChecks(p) {
-  if (!p) p = _getParams();
-  const { gc, g1Base, stdRate, steps, promoRate, ratios } = p;
-  const bases   = ratios.map(r => Math.round(g1Base * r / 1000) * 1000);
-  const pitches = [2000,2500,3000,4000,5000,6000].slice(0, gc);
-  const checks  = [];
-
-  // チェック1：最低賃金
-  const minWage = 1050;
-  if (g1Base < minWage * 160) {
-    checks.push({type:'err', icon:'❌', text:`G1初任給（${g1Base.toLocaleString()}円）が最低賃金換算（時給${minWage}円×160時間=${(minWage*160).toLocaleString()}円）を下回っています。`});
-  } else {
-    checks.push({type:'ok', icon:'✅', text:`最低賃金クリア：G1初任給${g1Base.toLocaleString()}円（最低賃金換算${(minWage*160).toLocaleString()}円を超過）`});
-  }
-
-  // チェック2：等級間の重複なし（開差型）
-  let overlapOk = true;
-  for (let i = 1; i < gc; i++) {
-    const upperG_step1 = bases[i];
-    const lowerG_stepMax = bases[i-1] + (steps - 1) * pitches[i-1];
-    if (upperG_step1 <= lowerG_stepMax) {
-      checks.push({type:'warn', icon:'⚠️', text:`G${i}（Step${steps}=${lowerG_stepMax.toLocaleString()}円）とG${i+1}（Step1=${upperG_step1.toLocaleString()}円）が重複しています。開差型設計では上位等級のStep1が下位等級のStep${steps}を上回ることが推奨されます。`});
-      overlapOk = false;
-    }
-  }
-  if (overlapOk) {
-    checks.push({type:'ok', icon:'✅', text:'等級間の重複なし（開差型）：全等級で下位等級Step' + steps + ' < 上位等級Step1 を確認'});
-  }
-
-  // チェック3：昇格昇給率
-  if (promoRate < 0) {
-    checks.push({type:'err', icon:'❌', text:'昇格昇給率が0%未満です。下限は0%です。'});
-  } else if (promoRate === 0) {
-    checks.push({type:'ok', icon:'✅', text:'昇格昇給率0%：昇格時の給与は横ばい設計（上位等級Step1に配置）'});
-  } else if (promoRate >= 10) {
-    checks.push({type:'warn', icon:'⚠️', text:`昇格昇給率${promoRate}%は書籍推奨（5〜10%）の上限付近です。昇格コストを試算してください。`});
-  } else {
-    checks.push({type:'ok', icon:'✅', text:`昇格昇給率${promoRate}%は書籍推奨範囲（0〜10%）内です。`});
-  }
-
-  // チェック4：標準昇給率
-  if (stdRate < 1.5) {
-    checks.push({type:'warn', icon:'⚠️', text:`標準昇給率${stdRate}%は書籍推奨（2〜3%）を下回っています。モチベーション維持の観点から2%以上を推奨します。`});
-  } else if (stdRate > 4) {
-    checks.push({type:'warn', icon:'⚠️', text:`標準昇給率${stdRate}%は高めです。10年で約${Math.round((1+stdRate/100)**10*100-100)}%の人件費増加になります。`});
-  } else {
-    checks.push({type:'ok', icon:'✅', text:`標準昇給率${stdRate}%は書籍推奨範囲（2〜3%）内です。`});
-  }
-
-  // チェック5：G1〜G最高等級の倍率
-  const topRatio = ratios[gc-1] || 1;
-  if (topRatio < 2.0) {
-    checks.push({type:'warn', icon:'⚠️', text:`最上位等級の倍率（${topRatio}倍）が2.0倍を下回っています。等級間の差が小さいと昇格インセンティブが弱まります。`});
-  } else {
-    checks.push({type:'ok', icon:'✅', text:`等級間倍率：G1〜G${gc}で${topRatio}倍差。等級間の差が明確です。`});
-  }
-
-  // チェック6：賞与テーブルの変動幅
-  const g1Coefs = Object.values(bonusCoefs).map(c => c[0]).filter(v => v > 0);
-  const bonusMax = Math.max(...g1Coefs);
-  const bonusMin = Math.min(...g1Coefs.filter(v => v > 0));
-  if (bonusMax / bonusMin > 4) {
-    checks.push({type:'ok', icon:'✅', text:`賞与の評価連動幅：最高評価${bonusMax}倍 / 最低評価${bonusMin}倍（約${(bonusMax/bonusMin).toFixed(1)}倍差）。評価の差が賞与に明確に反映されます。`});
-  } else {
-    checks.push({type:'warn', icon:'⚠️', text:`賞与の評価連動幅が小さい（最高/最低比${(bonusMax/bonusMin).toFixed(1)}倍）。評価への動機づけ効果を高めるには4倍以上の差が推奨されます。`});
-  }
-
-  const el = document.getElementById('check-results');
-  el.innerHTML = checks.map(c => `
-    <div class="check-item check-${c.type}">
-      <span class="check-icon">${c.icon}</span>
-      <span class="check-text">${c.text}</span>
-    </div>`).join('');
-
-  const okCount   = checks.filter(c => c.type === 'ok').length;
-  const warnCount = checks.filter(c => c.type === 'warn').length;
-  const errCount  = checks.filter(c => c.type === 'err').length;
-  document.getElementById('check-summary').innerHTML =
-    `整合性チェック結果：✅ ${okCount}件クリア　⚠️ ${warnCount}件警告　❌ ${errCount}件エラー`;
-}
-
-/* ══════════════════════════════════
-   パターン比較
-════════════════════════════════════ */
-function renderCompare() {
-  const grid = document.getElementById('compare-grid');
-  const names = ['A','B','C'];
-  grid.innerHTML = names.map(p => {
-    const d = patterns[p];
-    if (!d) return `
-      <div class="compare-card ${p === currentPattern ? 'active-pattern' : ''}">
-        <div class="compare-card-title">パターン${p}</div>
-        <div style="font-size:11px;color:var(--text-tertiary);text-align:center;padding:20px 0">未保存</div>
-      </div>`;
-    const bases = (d.ratios || []).map(r => Math.round((d.g1Base || 220000) * r / 1000) * 1000);
-    return `
-      <div class="compare-card ${p === currentPattern ? 'active-pattern' : ''}">
-        <div class="compare-card-title">パターン${p} ${p === currentPattern ? '（現在）' : ''}</div>
-        <div class="compare-row"><span>G1初任給</span><span>${(d.g1Base||0).toLocaleString()}円</span></div>
-        <div class="compare-row"><span>標準昇給率</span><span>${d.stdRate}%</span></div>
-        <div class="compare-row"><span>通常ステップ数</span><span>${d.steps}ステップ</span></div>
-        <div class="compare-row"><span>昇格昇給率</span><span>${d.promoRate}%</span></div>
-        <div class="compare-row"><span>G1年収下限</span><span>${((bases[0]||0)*12).toLocaleString()}円</span></div>
-        <div class="compare-row"><span>G${d.gc}年収上限</span><span>${((bases[(d.gc||6)-1]||0)*12 + (d.steps-1)*[2000,2500,3000,4000,5000,6000][(d.gc||6)-1]*12).toLocaleString()}円</span></div>
-        ${d.memo ? `<div style="font-size:10px;color:var(--text-tertiary);margin-top:6px;padding:4px 0;border-top:1px solid var(--border)">${d.memo}</div>` : ''}
-        <button class="btn-sm" onclick="switchPattern('${p}')" style="width:100%;margin-top:8px">このパターンを適用</button>
-      </div>`;
-  }).join('');
-}
-
-function showCompare() {
-  switchSection('compare', document.querySelectorAll('.section-tab')[5]);
-}
-
-/* ══════════════════════════════════
-   人件費シミュレーション
-════════════════════════════════════ */
-let simRows = [];
-let simIdCounter = 1;
-
-// 初期データ（サンプル10名）
-function initSimRows() {
-  simRows = Array.from({length: 10}, (_, i) => ({
-    id: ++simIdCounter,
-    name: `社員${i+1}`,
-    grade: Math.min(Math.floor(i/2) + 1, 6),
-    step: Math.floor(Math.random() * 10) + 3,
-    currentSalary: 0, // 0=テーブルから自動計算
-  }));
-  renderSimInputTable();
-}
-
-function addSimRow() {
-  simRows.push({ id: ++simIdCounter, name: '', grade: 1, step: 1, currentSalary: 0 });
-  renderSimInputTable();
-}
-
-function deleteSimRow(id) {
-  simRows = simRows.filter(r => r.id !== id);
-  renderSimInputTable();
-}
-
-function clearSim() {
-  simRows = [];
-  simIdCounter = 0;
-  renderSimInputTable();
-  document.getElementById('sim-result').style.display = 'none';
-}
-
-function renderSimInputTable() {
-  const gc = parseInt(document.getElementById('p-grade-count').value);
-  const tbody = document.getElementById('sim-input-body');
-  if (simRows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--text-tertiary)">
-      「＋ 社員追加」でデータを入力してください
-    </td></tr>`;
     return;
   }
-  tbody.innerHTML = simRows.map(row => `
-    <tr id="sim-row-${row.id}">
-      <td style="border:1px solid var(--border);padding:4px 6px">
-        <input type="text" value="${row.name}" placeholder="氏名"
-          style="width:100%;border:none;background:transparent;font-family:inherit;font-size:12px"
-          onchange="updateSimRow(${row.id},'name',this.value)">
-      </td>
-      <td style="border:1px solid var(--border);padding:4px 6px;text-align:center">
-        <select style="border:none;background:transparent;font-family:inherit;font-size:12px;width:60px"
-          onchange="updateSimRow(${row.id},'grade',parseInt(this.value))">
-          ${Array.from({length:gc},(_,i)=>`<option value="${i+1}" ${row.grade===i+1?'selected':''}>G${i+1}</option>`).join('')}
-        </select>
-      </td>
-      <td style="border:1px solid var(--border);padding:4px 6px;text-align:center">
-        <input type="number" value="${row.step}" min="1" max="20"
-          style="width:50px;border:none;background:transparent;font-family:var(--mono);font-size:12px;text-align:center"
-          onchange="updateSimRow(${row.id},'step',parseInt(this.value))">
-      </td>
-      <td style="border:1px solid var(--border);padding:4px 6px;text-align:right">
-        <input type="number" value="${row.currentSalary||''}" placeholder="現在基本給"
-          style="width:100px;border:none;background:transparent;font-family:var(--mono);font-size:12px;text-align:right"
-          onchange="updateSimRow(${row.id},'currentSalary',parseInt(this.value)||0)">
-      </td>
-      <td style="border:1px solid var(--border);padding:4px 6px;text-align:center">
-        <button onclick="deleteSimRow(${row.id})"
-          style="border:none;background:none;cursor:pointer;color:var(--text-tertiary);font-size:14px">✕</button>
-      </td>
-    </tr>
-  `).join('');
+
+  // コースの設定（分岐開始等級・倍率）
+  const gc=p.gc;
+  const courseRatios=course.ratios||[...p.ratios];
+
+  cc.innerHTML=`
+    <div style="background:var(--accent-l);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:var(--accent)">
+      <strong>${course.name}</strong> — 分岐開始等級：
+      <select id="c-branch-${course.id}" class="inp" style="width:auto;display:inline-block;padding:3px 8px;font-size:11px"
+        onchange="setCourseOption('${course.id}','branchFrom',parseInt(this.value))">
+        ${Array.from({length:gc},(_,i)=>`<option value="${i+1}" ${course.branchFrom===i+1?'selected':''}>G${i+1}から分岐</option>`).join('')}
+      </select>
+      <span style="margin-left:8px;font-size:10px;color:var(--sub)">
+        G${course.branchFrom}より前は共通テーブルを使用
+      </span>
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:600;color:var(--sub);margin-bottom:6px">等級間倍率（G1=1.00基準）</div>
+      <div id="c-ratios-${course.id}" style="display:flex;flex-direction:column;gap:5px">
+        ${Array.from({length:gc},(_,i)=>{
+          const isBase=i<course.branchFrom-1;
+          const r=courseRatios[i]||p.ratios[i];
+          const s1=Math.round(p.g1*r/1000)*1000;
+          return `<div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:11px;font-weight:600;color:${GC[i]};width:30px">${GS[i]}</span>
+            ${isBase
+              ? `<span style="font-size:11px;color:var(--ter)">共通テーブル準拠（${s1.toLocaleString()}円）</span>`
+              : `<input type="number" class="inp mono" id="cr-${course.id}-${i}"
+                  value="${r}" step="0.01" min="1" max="5"
+                  style="width:70px;color:${GC[i]}" oninput="updateCoursePreview('${course.id}',${i})">
+                <span id="cp-${course.id}-${i}" style="font-size:10px;color:${GC[i]};font-family:var(--mono)">=<strong>${s1.toLocaleString()}</strong>円</span>`
+            }
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div style="overflow-x:auto" id="c-table-${course.id}"></div>`;
+
+  renderCourseTable(course,p);
 }
 
-function updateSimRow(id, key, val) {
-  const row = simRows.find(r => r.id === id);
-  if (row) row[key] = val;
+function renderCourseTable(course,p){
+  const gc=p.gc;
+  const el=document.getElementById(`c-table-${course.id}`);
+  if(!el) return;
+  const courseRatios=Array.from({length:gc},(_,i)=>{
+    const isBase=i<course.branchFrom-1;
+    if(isBase) return p.ratios[i];
+    const inp=document.getElementById(`cr-${course.id}-${i}`);
+    return parseFloat(inp?.value)||course.ratios?.[i]||p.ratios[i];
+  });
+  const bases=courseRatios.map(r=>Math.round(p.g1*r/1000)*1000);
+  const total=p.steps+p.temp;
+  let h='<table class="tbl"><thead><tr><th>Step</th>';
+  for(let i=0;i<gc;i++)
+    h+=`<th style="color:${GC[i]}">${GS[i]}${i<course.branchFrom-1?'<br><span style="font-size:9px;opacity:.6">共通</span>':''}</th>`;
+  h+='</tr></thead><tbody>';
+  for(let s=total;s>=1;s--){
+    const iT=s>p.steps;
+    h+=`<tr class="${iT?'zone-t':'zone-n'}"><td class="sl">${iT?'<span style="color:#bbb">※</span>':''}${s}</td>`;
+    for(let i=0;i<gc;i++){
+      const v=bases[i]+(s-1)*PT[i];
+      const isBase=i<course.branchFrom-1;
+      h+=`<td ${iT?'style="color:#aaa"':isBase?'style="opacity:.5"':''}>${v.toLocaleString()}</td>`;
+    }
+    h+='</tr>';
+  }
+  h+='</tbody></table>';
+  el.innerHTML=h;
 }
 
-// パターンから基本給を計算するヘルパー
-function _calcSalaryFromPattern(pattern, grade, step) {
-  const d = pattern;
-  if (!d) return null;
-  const pitches = [2000,2500,3000,4000,5000,6000];
-  const g1Base  = d.g1Base || 220000;
-  const ratios  = d.ratios || [1,1.18,1.40,1.70,2.10,2.65];
-  const gi      = Math.min(Math.max(grade-1, 0), (d.gc||6)-1);
-  const base    = Math.round(g1Base * (ratios[gi]||1) / 1000) * 1000;
-  const pitch   = pitches[gi];
-  const s       = Math.min(Math.max(step, 1), (d.steps||15) + (d.tempSteps||5));
-  return base + (s - 1) * pitch;
+function selectCourse(id){
+  curCourse=id;
+  renderCourse(_p());
 }
 
-function runSim() {
-  // 入力を最新化
-  document.querySelectorAll('#sim-input-body input, #sim-input-body select').forEach(el => {
-    el.dispatchEvent(new Event('change'));
+function addCourse(){
+  const name=prompt('コース名を入力してください（例：営業職、エンジニア）');
+  if(!name) return;
+  const id='c_'+Date.now();
+  courses.push({id,name,branchFrom:4,ratios:null});
+  curCourse=id;
+  renderCourse(_p());
+}
+
+function setCourseOption(id,key,val){
+  const c=courses.find(c=>c.id===id);
+  if(c){c[key]=val;renderCourse(_p());}
+}
+
+function updateCoursePreview(cId,gi){
+  const inp=document.getElementById(`cr-${cId}-${gi}`);
+  const r=parseFloat(inp?.value)||1;
+  const g1=parseInt(document.getElementById('p-g1').value)||200000;
+  const s1=Math.round(g1*r/1000)*1000;
+  const el=document.getElementById(`cp-${cId}-${gi}`);
+  if(el) el.innerHTML='=<strong>'+s1.toLocaleString()+'</strong>円';
+  renderCourseTable(courses.find(c=>c.id===cId)||{},_p());
+}
+
+/* ════════════════════════════════
+   ④ 昇降給マトリクス
+════════════════════════════════ */
+function renderMatrix(p){
+  if(!p) p=_p();
+  const gc=p.gc;
+  const el=document.getElementById('tbl-matrix');
+  let h='<thead><tr><th>総合評価</th>';
+  for(let i=0;i<gc;i++) h+=`<th style="color:${GC[i]}">${GS[i]}</th>`;
+  h+='</tr></thead><tbody>';
+  Object.entries(matrix).forEach(([ev,vals])=>{
+    h+=`<tr><th style="text-align:left;padding:6px 10px">${ev}</th>`;
+    for(let i=0;i<gc;i++){
+      const v=vals[i]??0;
+      const cls=v>0?'pos':v<0?'neg':'zer';
+      const amt=Math.abs(v)*PT[i];
+      h+=`<td class="${cls}" onclick="editCell('${ev}',${i},${v})"
+        title="${v>0?'+':''}${v}ステップ=${v>=0?'+':'-'}${amt.toLocaleString()}円">
+        ${v>0?'+':''}${v}</td>`;
+    }
+    h+='</tr>';
   });
+  h+=`<tr class="pitch-r"><th style="text-align:left;padding:6px 10px">ピッチ（円）</th>`;
+  for(let i=0;i<gc;i++) h+=`<td>${PT[i].toLocaleString()}</td>`;
+  h+='</tr></tbody>';
+  el.innerHTML=h;
+}
 
-  const p = _getParams();
-  const gc = p.gc;
-  const pitches = [2000,2500,3000,4000,5000,6000];
+function editCell(ev,gi,cur){
+  const v=prompt(`${ev} × G${gi+1} のステップ変動数`,cur);
+  if(v===null) return;
+  const n=parseInt(v);
+  if(!isNaN(n)){matrix[ev][gi]=n;renderMatrix();}
+}
 
-  // 現在のパターン（入力中）の基本給計算
-  const currentBases = p.ratios.map(r => Math.round(p.g1Base * r / 1000) * 1000);
+function resetMatrix(){
+  if(!confirm('昇降給マトリクスを書籍の正式値にリセットしますか？')) return;
+  matrix=JSON.parse(JSON.stringify(DEF_MATRIX));
+  renderMatrix();
+  toast('書籍正式値にリセットしました');
+}
 
-  const patternLabels = ['現行給与', 'パターンA', 'パターンB', 'パターンC'];
-  const patternColors = ['#6B6860', '#3D6EBF', '#2D9E7A', '#C04040'];
-
-  // 各社員の給与を計算
-  const results = simRows.map(row => {
-    const gi = Math.min(Math.max(row.grade - 1, 0), gc - 1);
-    const s  = Math.min(Math.max(row.step, 1), p.steps + p.tempSteps);
-
-    // 現行給与（入力値 or テーブルから計算）
-    const currentBase = row.currentSalary > 0
-      ? row.currentSalary
-      : currentBases[gi] + (s - 1) * pitches[gi];
-
-    // 各パターンの給与
-    const patA = patterns.A ? _calcSalaryFromPattern(patterns.A, row.grade, row.step) : null;
-    const patB = patterns.B ? _calcSalaryFromPattern(patterns.B, row.grade, row.step) : null;
-    const patC = patterns.C ? _calcSalaryFromPattern(patterns.C, row.grade, row.step) : null;
-
-    return { ...row, current: currentBase, A: patA, B: patB, C: patC };
+/* ════════════════════════════════
+   ⑤ 賞与テーブル
+════════════════════════════════ */
+function renderBonus(p){
+  if(!p) p=_p();
+  const {gc,biz}=p;
+  const el=document.getElementById('tbl-bonus');
+  let h='<thead><tr><th>評価</th>';
+  for(let i=0;i<gc;i++)
+    h+=`<th style="color:${GC[i]}">${GS[i]}<br><span style="font-size:9px;font-weight:400">${(bonusStd[i]||0).toLocaleString()}円</span></th>`;
+  h+='</tr></thead><tbody>';
+  Object.entries(bonusCoefs).forEach(([ev,coefs])=>{
+    h+=`<tr><td style="padding:5px 8px;text-align:left;font-weight:600">${ev}</td>`;
+    for(let i=0;i<gc;i++){
+      const c=coefs[i]??0;
+      const amt=Math.round((bonusStd[i]||0)*c*biz);
+      h+=`<td title="${ev}・業績${biz}・年間${(amt*2).toLocaleString()}円">${amt.toLocaleString()}<span style="font-size:9px;color:var(--ter)">/回</span></td>`;
+    }
+    h+='</tr>';
   });
+  h+='</tbody>';
+  el.innerHTML=h;
+}
 
-  // 結果テーブル
-  const table = document.getElementById('sim-result-table');
-  let html = `<thead><tr>
-    <th style="border:1px solid var(--border);padding:7px 10px;background:var(--bg);text-align:left">氏名</th>
-    <th style="border:1px solid var(--border);padding:7px 10px;background:var(--bg);text-align:center">等級/Step</th>`;
-  patternLabels.forEach((l, li) => {
-    html += `<th style="border:1px solid var(--border);padding:7px 10px;background:var(--bg);text-align:right;color:${patternColors[li]}">${l}</th>`;
-    if (li > 0) html += `<th style="border:1px solid var(--border);padding:7px 10px;background:var(--bg);text-align:right;font-size:10px;color:${patternColors[li]}">差額</th>`;
+function resetBonus(){
+  if(!confirm('賞与テーブルを書籍の正式値にリセットしますか？')) return;
+  bonusCoefs=JSON.parse(JSON.stringify(DEF_BONUS));
+  renderBonus();
+  toast('書籍正式値にリセットしました');
+}
+
+/* ════════════════════════════════
+   ⑥ 整合性チェック
+════════════════════════════════ */
+function renderChecks(p){
+  if(!p) p=_p();
+  const {gc,g1,rate,steps,promo,ratios,bases}=p;
+  const checks=[];
+  // 最低賃金
+  const mw=1050;
+  checks.push(g1<mw*160
+    ?{t:'err',i:'❌',m:`G1初任給${g1.toLocaleString()}円が最低賃金換算（${(mw*160).toLocaleString()}円）を下回っています`}
+    :{t:'ok',i:'✅',m:`最低賃金クリア：G1初任給${g1.toLocaleString()}円`});
+  // 等級間重複
+  let noOvlp=true;
+  for(let i=1;i<gc;i++){
+    const lo=bases[i-1]+(steps-1)*PT[i-1];
+    const hi=bases[i];
+    if(hi<=lo){noOvlp=false;checks.push({t:'warn',i:'⚠️',m:`G${i}Step${steps}（${lo.toLocaleString()}）≥ G${i+1}Step1（${hi.toLocaleString()}）：等級間が重複しています`});}
+  }
+  if(noOvlp) checks.push({t:'ok',i:'✅',m:'等級間の重複なし（開差型設計を確認）'});
+  // 昇格昇給率
+  if(promo<0) checks.push({t:'err',i:'❌',m:'昇格昇給率が0%未満です'});
+  else if(promo===0) checks.push({t:'ok',i:'✅',m:'昇格昇給率0%：横ばい設計（Step15→上位等級Step1）'});
+  else if(promo>10) checks.push({t:'warn',i:'⚠️',m:`昇格昇給率${promo}%は書籍推奨（0〜10%）の上限付近です`});
+  else checks.push({t:'ok',i:'✅',m:`昇格昇給率${promo}%は書籍推奨範囲内です`});
+  // 標準昇給率
+  if(rate<1.5) checks.push({t:'warn',i:'⚠️',m:`標準昇給率${rate}%は書籍推奨（2〜3%）を下回っています`});
+  else if(rate>4) checks.push({t:'warn',i:'⚠️',m:`標準昇給率${rate}%は高め：10年で約${Math.round((1+rate/100)**10*100-100)}%の人件費増加`});
+  else checks.push({t:'ok',i:'✅',m:`標準昇給率${rate}%は書籍推奨範囲（2〜3%）内です`});
+  // 等級間倍率
+  const topR=ratios[gc-1]||1;
+  checks.push(topR<2
+    ?{t:'warn',i:'⚠️',m:`最上位等級倍率${topR}倍が2.0倍を下回っています（昇格インセンティブ低下のリスク）`}
+    :{t:'ok',i:'✅',m:`等級間倍率：G1〜G${gc}で${topR}倍差`});
+
+  const el=document.getElementById('check-items');
+  el.innerHTML=checks.map(c=>`<div class="chk chk-${c.t}"><span style="font-size:16px;flex-shrink:0">${c.i}</span><span>${c.m}</span></div>`).join('');
+  const ok=checks.filter(c=>c.t==='ok').length;
+  const wn=checks.filter(c=>c.t==='warn').length;
+  const er=checks.filter(c=>c.t==='err').length;
+  document.getElementById('check-summary').textContent=`結果：✅${ok}件　⚠️${wn}件　❌${er}件`;
+}
+
+/* ════════════════════════════════
+   ⑦ 人件費シミュレーション
+════════════════════════════════ */
+function initSimRows(){
+  simRows=Array.from({length:8},(_,i)=>({id:++simId,name:`社員${i+1}`,grade:Math.min(Math.floor(i/2)+1,6),step:i%5+3,cur:0}));
+  renderSimInput();
+}
+function addSimRow(){simRows.push({id:++simId,name:'',grade:1,step:1,cur:0});renderSimInput();}
+function deleteSimRow(id){simRows=simRows.filter(r=>r.id!==id);renderSimInput();}
+function clearSim(){simRows=[];simId=0;renderSimInput();document.getElementById('sim-result').style.display='none';}
+
+function renderSimInput(){
+  const gc=parseInt(document.getElementById('p-gc').value);
+  const tb=document.getElementById('sim-body');
+  if(!simRows.length){
+    tb.innerHTML=`<tr><td colspan="5" style="padding:16px;text-align:center;color:var(--ter)">「＋ 追加」から社員データを入力してください</td></tr>`;
+    return;
+  }
+  tb.innerHTML=simRows.map(r=>`<tr id="sr-${r.id}">
+    <td style="border:1px solid var(--border);padding:3px 6px">
+      <input type="text" value="${r.name}" placeholder="氏名"
+        style="border:none;background:transparent;font-family:inherit;font-size:12px;width:100%"
+        onchange="updSim(${r.id},'name',this.value)"></td>
+    <td style="border:1px solid var(--border);padding:3px 6px;text-align:center">
+      <select style="border:none;background:transparent;font-family:inherit;font-size:12px"
+        onchange="updSim(${r.id},'grade',parseInt(this.value))">
+        ${Array.from({length:gc},(_,i)=>`<option value="${i+1}" ${r.grade===i+1?'selected':''}>G${i+1}</option>`).join('')}
+      </select></td>
+    <td style="border:1px solid var(--border);padding:3px 6px;text-align:center">
+      <input type="number" value="${r.step}" min="1" max="20"
+        style="width:48px;border:none;background:transparent;font-family:var(--mono);font-size:12px;text-align:center"
+        onchange="updSim(${r.id},'step',parseInt(this.value))"></td>
+    <td style="border:1px solid var(--border);padding:3px 6px;text-align:right">
+      <input type="number" value="${r.cur||''}" placeholder="現在基本給"
+        style="width:100px;border:none;background:transparent;font-family:var(--mono);font-size:12px;text-align:right"
+        onchange="updSim(${r.id},'cur',parseInt(this.value)||0)"></td>
+    <td style="border:1px solid var(--border);padding:3px 6px;text-align:center">
+      <button onclick="deleteSimRow(${r.id})" style="border:none;background:none;cursor:pointer;color:var(--ter)">✕</button></td>
+  </tr>`).join('');
+}
+
+function updSim(id,k,v){const r=simRows.find(r=>r.id===id);if(r) r[k]=v;}
+
+function _simSalary(pat,grade,step){
+  if(!pat) return null;
+  const gi=Math.min(Math.max(grade-1,0),(pat.gc||6)-1);
+  const r=pat.ratios?.[gi]||DEF_RATIOS[gi];
+  const base=Math.round((pat.g1||200000)*r/1000)*1000;
+  const s=Math.min(Math.max(step,1),(pat.steps||15)+(pat.temp||5));
+  return base+(s-1)*PT[gi];
+}
+
+function runSim(){
+  const p=_p();
+  const pLabels=['現行','パターンA','パターンB','パターンC'];
+  const pColors=['#6B6860','#3D6EBF','#2D9E7A','#C04040'];
+  const results=simRows.map(r=>{
+    const gi=Math.min(Math.max(r.grade-1,0),p.gc-1);
+    const s=Math.min(Math.max(r.step,1),p.steps+p.temp);
+    const cur=r.cur>0?r.cur:p.bases[gi]+(s-1)*PT[gi];
+    return {...r,cur,A:_simSalary(patterns.A,r.grade,r.step),B:_simSalary(patterns.B,r.grade,r.step),C:_simSalary(patterns.C,r.grade,r.step)};
   });
-  html += '</tr></thead><tbody>';
-
-  results.forEach(r => {
-    const patVals = [r.current, r.A, r.B, r.C];
-    html += `<tr>
-      <td style="border:1px solid var(--border);padding:5px 10px;font-weight:500">${r.name || '（未入力）'}</td>
-      <td style="border:1px solid var(--border);padding:5px 10px;text-align:center;color:${GRADE_COLORS[r.grade-1]}">G${r.grade} / S${r.step}</td>`;
-    patVals.forEach((v, vi) => {
-      if (v === null) {
-        html += `<td style="border:1px solid var(--border);padding:5px 10px;text-align:right;color:var(--text-tertiary)" colspan="${vi > 0 ? 2 : 1}">未保存</td>`;
-      } else {
-        html += `<td style="border:1px solid var(--border);padding:5px 10px;text-align:right;font-family:var(--mono)">${v.toLocaleString()}</td>`;
-        if (vi > 0) {
-          const diff = v - r.current;
-          const pct  = Math.round(diff / r.current * 100 * 10) / 10;
-          const col  = diff > 0 ? 'var(--success)' : diff < 0 ? 'var(--danger)' : 'var(--text-tertiary)';
-          html += `<td style="border:1px solid var(--border);padding:5px 10px;text-align:right;color:${col};font-family:var(--mono);font-size:11px">
-            ${diff >= 0 ? '+' : ''}${diff.toLocaleString()}<br>
-            <span style="font-size:9px">(${diff >= 0 ? '+' : ''}${pct}%)</span>
-          </td>`;
-        }
-      }
+  let h=`<div style="overflow-x:auto;margin-bottom:14px"><table style="width:100%;border-collapse:collapse;font-size:11px">
+    <thead><tr>
+      <th style="border:1px solid var(--border);padding:6px 8px;background:var(--bg);text-align:left">氏名</th>
+      <th style="border:1px solid var(--border);padding:6px 8px;background:var(--bg)">等級/Step</th>`;
+  pLabels.forEach((l,li)=>{
+    h+=`<th style="border:1px solid var(--border);padding:6px 8px;background:var(--bg);text-align:right;color:${pColors[li]}">${l}</th>`;
+    if(li>0) h+=`<th style="border:1px solid var(--border);padding:6px 8px;background:var(--bg);font-size:10px;color:${pColors[li]}">差額</th>`;
+  });
+  h+='</tr></thead><tbody>';
+  results.forEach(r=>{
+    const vs=[r.cur,r.A,r.B,r.C];
+    h+=`<tr><td style="border:1px solid var(--border);padding:5px 8px;font-weight:500">${r.name||'−'}</td>
+      <td style="border:1px solid var(--border);padding:5px 8px;text-align:center;color:${GC[r.grade-1]}">G${r.grade}/S${r.step}</td>`;
+    vs.forEach((v,vi)=>{
+      if(v===null){h+=`<td style="border:1px solid var(--border);padding:5px 8px;color:var(--ter)" colspan="${vi>0?2:1}">未保存</td>`;return;}
+      h+=`<td style="border:1px solid var(--border);padding:5px 8px;text-align:right;font-family:var(--mono)">${v.toLocaleString()}</td>`;
+      if(vi>0){const d=v-r.cur;const pct=Math.round(d/r.cur*1000)/10;const c=d>0?'var(--err)':d<0?'var(--ok)':'var(--ter)';
+        h+=`<td style="border:1px solid var(--border);padding:5px 8px;text-align:right;color:${c};font-size:11px;font-family:var(--mono)">${d>=0?'+':''}${d.toLocaleString()}<br><span style="font-size:9px">${pct>=0?'+':''}${pct}%</span></td>`;}
     });
-    html += '</tr>';
+    h+='</tr>';
   });
-  html += '</tbody>';
-  table.innerHTML = html;
+  h+='</tbody></table></div>';
+  // サマリー
+  const tots=[0,1,2,3].map(vi=>results.reduce((s,r)=>s+([r.cur,r.A,r.B,r.C][vi]||0),0));
+  h+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">`;
+  pLabels.forEach((l,li)=>{
+    const t=tots[li]; const d=li>0?t-tots[0]:0;
+    const c=li===0?'var(--sub)':d>0?'var(--err)':'var(--ok)';
+    h+=`<div style="border:2px solid ${li===0?'var(--border)':pColors[li]};border-radius:10px;padding:10px;text-align:center">
+      <div style="font-size:11px;font-weight:600;color:${pColors[li]};margin-bottom:4px">${l}</div>
+      <div style="font-size:17px;font-weight:700;font-family:var(--mono)">${t.toLocaleString()}</div>
+      <div style="font-size:10px;color:var(--ter)">月額合計</div>
+      ${li>0&&t>0?`<div style="font-size:11px;font-weight:600;color:${c};margin-top:3px">${d>=0?'+':''}${d.toLocaleString()}円/月</div>
+      <div style="font-size:10px;color:${c}">年間 ${d>=0?'+':''}${(d*12).toLocaleString()}円</div>`:''}
+    </div>`;
+  });
+  h+='</div>';
+  const el=document.getElementById('sim-result');
+  el.innerHTML=h; el.style.display='block';
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  toast('試算完了');
+}
 
-  // 合計サマリー
-  const totals = ['current','A','B','C'].map(key =>
-    results.reduce((sum, r) => sum + (r[key] || 0), 0)
-  );
-  const summaryEl = document.getElementById('sim-summary');
-  summaryEl.innerHTML = patternLabels.map((label, li) => {
-    const total = totals[li];
-    const diff  = li > 0 ? total - totals[0] : 0;
-    const diffAnnual = diff * 12;
-    const col   = li === 0 ? 'var(--text-secondary)' : diff > 0 ? 'var(--danger)' : diff < 0 ? 'var(--success)' : 'var(--text-secondary)';
-    return `<div style="border:2px solid ${li===0?'var(--border)':patternColors[li]};border-radius:10px;padding:12px;text-align:center">
-      <div style="font-size:11px;font-weight:600;color:${patternColors[li]};margin-bottom:6px">${label}</div>
-      <div style="font-size:18px;font-weight:700;font-family:var(--mono);color:var(--text-primary)">${(total).toLocaleString()}</div>
-      <div style="font-size:10px;color:var(--text-tertiary);margin-bottom:4px">月額合計（円）</div>
-      ${li > 0 && total > 0 ? `
-        <div style="font-size:12px;font-weight:600;color:${col}">${diff >= 0 ? '+' : ''}${diff.toLocaleString()}円/月</div>
-        <div style="font-size:10px;color:${col}">年間 ${diff >= 0 ? '+' : ''}${diffAnnual.toLocaleString()}円</div>
-      ` : ''}
+/* ════════════════════════════════
+   パターン管理
+════════════════════════════════ */
+function switchPattern(pt){
+  curPat=pt;
+  document.querySelectorAll('.pg-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`ptab-${pt}`).classList.add('active');
+  document.getElementById('pattern-badge').textContent='パターン'+pt;
+  const d=patterns[pt];
+  if(d){
+    if(d.g1) document.getElementById('p-g1').value=d.g1;
+    if(d.rate) document.getElementById('p-rate').value=d.rate;
+    if(d.steps) document.getElementById('p-steps').value=d.steps;
+    if(d.temp!==undefined) document.getElementById('p-temp').value=d.temp;
+    if(d.promo!==undefined) document.getElementById('p-promo').value=d.promo;
+    if(d.gc) document.getElementById('p-gc').value=d.gc;
+    if(d.mat) matrix=d.mat;
+    if(d.bon) bonusCoefs=d.bon;
+    if(d.std) bonusStd=d.std;
+    if(d.memo) document.getElementById('design-memo').value=d.memo;
+    buildInputs(d.ratios);
+    exec();
+    toast('パターン'+pt+'を読み込みました');
+  }else toast('パターン'+pt+'（未保存）');
+}
+
+function savePattern(){
+  const p=_p();
+  patterns[curPat]={...p,mat:JSON.parse(JSON.stringify(matrix)),
+    bon:JSON.parse(JSON.stringify(bonusCoefs)),std:[...bonusStd],
+    memo:document.getElementById('design-memo').value};
+  _save();
+  toast('パターン'+curPat+'を保存しました');
+  renderCompare();
+}
+
+function renderCompare(){
+  const g=document.getElementById('comp-grid');
+  g.innerHTML=['A','B','C'].map(pt=>{
+    const d=patterns[pt];
+    if(!d) return `<div class="comp-c ${pt===curPat?'cur':''}">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px">パターン${pt}</div>
+      <div style="font-size:11px;color:var(--ter);text-align:center;padding:16px 0">未保存</div></div>`;
+    const bases=(d.ratios||[]).map(r=>Math.round((d.g1||200000)*r/1000)*1000);
+    return `<div class="comp-c ${pt===curPat?'cur':''}">
+      <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px">パターン${pt}${pt===curPat?' （現在）':''}</div>
+      <div class="comp-r"><span>G1初任給</span><span class="mono">${(d.g1||0).toLocaleString()}円</span></div>
+      <div class="comp-r"><span>標準昇給率</span><span>${d.rate}%</span></div>
+      <div class="comp-r"><span>通常Step数</span><span>${d.steps}step</span></div>
+      <div class="comp-r"><span>昇格昇給率</span><span>${d.promo}%</span></div>
+      <div class="comp-r"><span>G1年収下限</span><span class="mono">${((bases[0]||0)*12).toLocaleString()}円</span></div>
+      <div class="comp-r"><span>G${d.gc||6}年収上限</span><span class="mono">${((bases[(d.gc||6)-1]||0)*12+(d.steps-1)*PT[(d.gc||6)-1]*12).toLocaleString()}円</span></div>
+      ${d.memo?`<div style="font-size:10px;color:var(--ter);margin-top:6px;padding-top:4px;border-top:1px solid var(--border)">${d.memo}</div>`:''}
+      <button class="btn" onclick="switchPattern('${pt}')" style="width:100%;margin-top:8px">このパターンを適用</button>
     </div>`;
   }).join('');
+}
 
-  // 棒グラフ（社員別差額）
-  const chartEl = document.getElementById('sim-chart');
-  const chartData = results.filter(r => r.A !== null || r.B !== null || r.C !== null);
-  if (chartData.length > 0) {
-    const maxDiff = Math.max(...chartData.flatMap(r =>
-      [r.A,r.B,r.C].filter(v=>v!==null).map(v => Math.abs(v - r.current))
-    )) || 10000;
-
-    let barHtml = `<div style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:8px">社員別 月額差額（現行比）</div>
-    <div style="display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:8px;min-height:80px">`;
-
-    chartData.forEach(r => {
-      const diffs = [
-        { label:'A', val: r.A !== null ? r.A - r.current : null, color: patternColors[1] },
-        { label:'B', val: r.B !== null ? r.B - r.current : null, color: patternColors[2] },
-        { label:'C', val: r.C !== null ? r.C - r.current : null, color: patternColors[3] },
-      ].filter(d => d.val !== null);
-
-      barHtml += `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px">
-        <div style="display:flex;gap:2px;align-items:flex-end;height:60px">
-          ${diffs.map(d => {
-            const h = Math.max(Math.abs(d.val) / maxDiff * 56, 2);
-            const col = d.val >= 0 ? d.color : 'var(--danger)';
-            return `<div title="${d.label}: ${d.val >= 0 ? '+' : ''}${d.val.toLocaleString()}円"
-              style="width:16px;height:${h}px;background:${col};border-radius:2px 2px 0 0;opacity:.85;cursor:default"></div>`;
-          }).join('')}
-        </div>
-        <div style="font-size:9px;color:var(--text-tertiary);text-align:center;white-space:nowrap">${r.name || '−'}</div>
-      </div>`;
+/* ════════════════════════════════
+   Google Sheets 一括出力
+════════════════════════════════ */
+async function exportToSheets(){
+  const token=localStorage.getItem('hr_google_access_token');
+  if(!token){toast('Google連携が必要です。メインシステムから設定してください');return;}
+  const p=_p();
+  const company=document.getElementById('company-badge').textContent||'HR';
+  const title=`${company}_給与テーブル_${new Date().toLocaleDateString('ja-JP').replace(/\//g,'-')}`;
+  toast('Google Sheetsを作成しています...');
+  try{
+    const res=await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
+      method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({properties:{title},sheets:[
+        {properties:{title:'①基本給テーブル'}},
+        {properties:{title:'②年収レンジ'}},
+        ...courses.filter(c=>c.id!=='base').map(c=>({properties:{title:`③${c.name}`}})),
+        {properties:{title:'④昇降給マトリクス'}},
+        {properties:{title:'⑤賞与テーブル'}},
+        {properties:{title:'⑥人件費シミュレーション'}},
+      ]})
     });
-    barHtml += '</div>';
-    chartEl.innerHTML = barHtml;
-  }
+    if(!res.ok){
+      if(res.status===401){localStorage.removeItem('hr_google_access_token');toast('Googleの認証期限切れ。メインシステムから再連携してください');}
+      else toast('Sheets作成に失敗しました');
+      return;
+    }
+    const sheet=await res.json();
+    const sid=sheet.spreadsheetId;
+    const url=`https://docs.google.com/spreadsheets/d/${sid}`;
+    const sheets=sheet.sheets;
+    const batchData=[];
 
-  document.getElementById('sim-result').style.display = 'block';
-  document.getElementById('sim-result').scrollIntoView({ behavior:'smooth', block:'start' });
-  showToast('試算完了');
+    // ① 基本給テーブル
+    const {gc,g1,steps,temp,bases,pitches}=p;
+    const total=steps+temp;
+    const salRows=[
+      [`給与テーブル — ${company}`],[],
+      ['Step',...GN.slice(0,gc).map((n,i)=>`${n}（ピッチ${pitches[i].toLocaleString()}円）`)],
+    ];
+    for(let s=total;s>=1;s--){
+      salRows.push([`${s>steps?'※':''}Step${s}`,...Array.from({length:gc},(_,i)=>bases[i]+(s-1)*pitches[i])]);
+    }
+    batchData.push({range:`'①基本給テーブル'!A1`,values:salRows});
+
+    // ② 年収レンジ
+    const rngRows=[
+      [`年収レンジ — ${company}`],[],
+      ['等級','Step1基本給','Step'+steps+'基本給','基本給年収 下限','基本給年収 上限','標準賞与（年）','賞与込年収 下限','賞与込年収 上限'],
+    ];
+    for(let i=0;i<gc;i++){
+      const bBase=bases[i], bMax=bases[i]+(steps-1)*pitches[i];
+      const std=(bonusStd[i]||0)*2;
+      rngRows.push([GS[i],bBase,bMax,bBase*12,bMax*12,std,bBase*12+std*0.5,bMax*12+std]);
+    }
+    batchData.push({range:`'②年収レンジ'!A1`,values:rngRows});
+
+    // ③ コース別（各コース）
+    courses.filter(c=>c.id!=='base').forEach((course,ci)=>{
+      const cr=Array.from({length:gc},(_,i)=>{
+        if(i<course.branchFrom-1) return p.ratios[i];
+        const inp=document.getElementById(`cr-${course.id}-${i}`);
+        return parseFloat(inp?.value)||course.ratios?.[i]||p.ratios[i];
+      });
+      const cBases=cr.map(r=>Math.round(p.g1*r/1000)*1000);
+      const cRows=[[`${course.name}（分岐：G${course.branchFrom}〜）`],[],
+        ['Step',...GN.slice(0,gc).map(n=>n)]];
+      for(let s=total;s>=1;s--)
+        cRows.push([`${s>steps?'※':''}Step${s}`,...Array.from({length:gc},(_,i)=>cBases[i]+(s-1)*pitches[i])]);
+      batchData.push({range:`'③${course.name}'!A1`,values:cRows});
+    });
+
+    // ④ 昇降給マトリクス
+    const matRows=[[`昇降給マトリクス — ${company}`],[],
+      ['総合評価',...GS.slice(0,gc)]];
+    Object.entries(matrix).forEach(([ev,vals])=>matRows.push([ev,...vals.slice(0,gc)]));
+    matRows.push(['ピッチ（円）',...pitches]);
+    batchData.push({range:`'④昇降給マトリクス'!A1`,values:matRows});
+
+    // ⑤ 賞与テーブル
+    const biz=p.biz;
+    const bonRows=[[`賞与テーブル — ${company}（業績係数${biz}）`],[],
+      ['評価',...GN.slice(0,gc).map((n,i)=>`${n}\n標準${(bonusStd[i]||0).toLocaleString()}円`)]];
+    Object.entries(bonusCoefs).forEach(([ev,coefs])=>{
+      bonRows.push([ev,...coefs.slice(0,gc).map((c,i)=>Math.round((bonusStd[i]||0)*c*biz))]);
+    });
+    batchData.push({range:`'⑤賞与テーブル'!A1`,values:bonRows});
+
+    // ⑥ 人件費シミュレーション（サンプル）
+    const simHdr=['氏名','等級','Step','現在基本給','パターンA','差額A','パターンB','差額B','パターンC','差額C'];
+    const simData=simRows.map(r=>{
+      const gi=Math.min(Math.max(r.grade-1,0),gc-1);
+      const s=Math.min(Math.max(r.step,1),steps+temp);
+      const cur=r.cur>0?r.cur:bases[gi]+(s-1)*pitches[gi];
+      const a=_simSalary(patterns.A,r.grade,r.step);
+      const b=_simSalary(patterns.B,r.grade,r.step);
+      const c=_simSalary(patterns.C,r.grade,r.step);
+      return [r.name||'',`G${r.grade}`,r.step,cur,
+        a??'未保存',a?a-cur:'',b??'未保存',b?b-cur:'',c??'未保存',c?c-cur:''];
+    });
+    batchData.push({range:`'⑥人件費シミュレーション'!A1`,values:[[`人件費シミュレーション — ${company}`],[],simHdr,...simData]});
+
+    // バッチ書き込み
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sid}/values:batchUpdate`,{
+      method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({valueInputOption:'USER_ENTERED',data:batchData})
+    });
+
+    toast('✅ Google Sheetsに全シート出力しました');
+    window.open(url,'_blank');
+  }catch(e){toast('エラー：'+e.message);}
 }
 
-/* ══════════════════════════════════
+/* ════════════════════════════════
    セクション切り替え
-════════════════════════════════════ */
-function switchSection(name, btn) {
-  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.section-tab').forEach(b => b.classList.remove('active'));
-  document.getElementById(`panel-${name}`).classList.add('active');
-  if (btn) btn.classList.add('active');
-  currentSection = name;
-  // 切り替え時に再描画
-  const p = _getParams();
-  if (name === 'range')   renderRangeBars(p);
-  if (name === 'matrix')  renderMatrix(p);
-  if (name === 'bonus')   renderBonusTable(p);
-  if (name === 'check')   renderChecks(p);
-  if (name === 'compare') renderCompare();
-  if (name === 'sim')     renderSimInputTable();
+════════════════════════════════ */
+function switchSection(name,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sec-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name)?.classList.add('active');
+  if(btn) btn.classList.add('active');
+  const p=_p();
+  if(name==='range') renderRange(p);
+  if(name==='course') renderCourse(p);
+  if(name==='matrix') renderMatrix(p);
+  if(name==='bonus') renderBonus(p);
+  if(name==='check') renderChecks(p);
+  if(name==='sim') renderSimInput();
+  if(name==='compare') renderCompare();
 }
 
-/* ══════════════════════════════════
+/* ════════════════════════════════
    トースト
-════════════════════════════════════ */
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+════════════════════════════════ */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
 }
+
+// 起動時のシミュレーション初期化
+addEventListener('DOMContentLoaded',()=>{
+  setTimeout(initSimRows,500);
+});
 </script>
 </body>
 </html>

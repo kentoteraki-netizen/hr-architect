@@ -4770,13 +4770,23 @@ function closeOutputModal() {
 function openSalaryDesigner() {
   const payload = buildExportPayload();
   const projId  = currentProjectId || 'default';
+
+  // 職種コース情報をJSON化してlocalStorageに保存（URLが長くなりすぎるため）
+  const courseInfo = {
+    courses: jobCourses.map(c => ({ id: c.id, name: c.name, note: c.note || '' })),
+    doubleTrack: payload.doubleTrack,
+    gradeCount:  payload.gradeCount,
+  };
+  localStorage.setItem(`hr_salary_courses_${projId}`, JSON.stringify(courseInfo));
+
   const params  = new URLSearchParams({
-    projectId: projId,
-    company:   payload.companyName,
-    industry:  payload.industry,
-    grades:    payload.gradeCount,
-    type9:     payload.type9Name,
-    createdAt: payload.createdAt,
+    projectId:  projId,
+    company:    payload.companyName,
+    industry:   payload.industry,
+    grades:     payload.gradeCount,
+    type9:      payload.type9Name,
+    doubleTrack: payload.doubleTrack ? '1' : '0',
+    createdAt:  payload.createdAt,
   });
   window.open('hr_salary_designer.html?' + params.toString(), '_blank');
   showToast('給与テーブル設計システムを開きました');
